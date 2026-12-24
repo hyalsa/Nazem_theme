@@ -28,8 +28,6 @@
 	--nazem-accent-fg: #ffffff;
 	/* لون الروابط داخل النصوص */
 	--nazem-link: #0b2cb1;
-	/* خلفية العنصر المختار في القائمة الجانبية */
-	--nazem-tint: rgba(25, 81, 252, 0.08);
 
 	/* الخلفية خلف كل شي: لون اعلى الشاشة */
 	--nazem-bg-top: #5b82e8;
@@ -38,20 +36,26 @@
 	/* الخلفية: لون اسفل الشاشة */
 	--nazem-bg-bottom: #e3e8f2;
 
-	/* الشريط الجانبي: اخر رقم هو الشفافية، من 0 شفاف كامل الى 1 ابيض كامل */
-	--nazem-rail: rgba(255, 255, 255, 0.55);
-	/* الصفحة الرئيسية: سماوي شفاف، افتح درجة من الشريط الجانبي */
-	--nazem-page: rgba(232, 244, 255, 0.70);
-	/* راس الصفحة الثابت فوق، يحتاج شفافية اقل لان المحتوى يمر تحته */
-	--nazem-head: rgba(236, 246, 255, 0.90);
+	/* كل شي كان ابيض: الصفحة والنماذج والجداول. اخر رقم هو الشفافية من 0 الى 1 */
+	--nazem-page: rgba(240, 247, 255, 0.72);
+	/* كل شي كان رمادي فاتح: القائمة الجانبية وشريط التطبيقات، اغمق من الصفحة */
+	--nazem-rail: rgba(186, 208, 248, 0.62);
+	/* خلفية الخانات والازرار الرمادية، اغمق شوي من الصفحة */
+	--nazem-control: rgba(25, 81, 252, 0.07);
+	/* الخانات عند مرور الماوس */
+	--nazem-control-strong: rgba(25, 81, 252, 0.12);
+	/* العنصر المختار في القائمة الجانبية */
+	--nazem-selected: rgba(255, 255, 255, 0.72);
+	/* الاشياء الثابتة فوق والمحتوى يمر تحتها: راس الصفحة وتبويبات النموذج */
+	--nazem-head: rgba(236, 245, 255, 0.94);
+	/* القوائم المنسدلة والنوافذ المنبثقة: شبه صلبة عشان تنقرا */
+	--nazem-float: rgba(246, 250, 255, 0.98);
 	/* بطاقة تسجيل الدخول */
 	--nazem-card: rgba(255, 255, 255, 0.82);
-	/* راس الجداول */
-	--nazem-row-head: rgba(25, 81, 252, 0.06);
-	/* لون الاطارات الخفيفة */
-	--nazem-line: rgba(11, 44, 177, 0.10);
-	/* لون اطار الشريط الجانبي */
-	--nazem-rail-line: rgba(255, 255, 255, 0.70);
+	/* الخطوط الفاصلة */
+	--nazem-line: rgba(11, 44, 177, 0.12);
+	/* الخطوط الفاصلة الاقوى */
+	--nazem-line-strong: rgba(11, 44, 177, 0.20);
 }
 
 /* ================================================================== */
@@ -63,19 +67,21 @@
 	--nazem-accent-active: #0b2cb1;
 	--nazem-accent-fg: #ffffff;
 	--nazem-link: #9db9f7;
-	--nazem-tint: rgba(157, 185, 247, 0.14);
 
 	--nazem-bg-top: #0b2cb1;
 	--nazem-bg-middle: #13214f;
 	--nazem-bg-bottom: #171c26;
 
-	--nazem-rail: rgba(20, 24, 31, 0.55);
-	--nazem-page: rgba(23, 27, 35, 0.84);
-	--nazem-head: rgba(23, 27, 35, 0.94);
-	--nazem-card: rgba(23, 27, 35, 0.86);
-	--nazem-row-head: rgba(157, 185, 247, 0.08);
+	--nazem-page: rgba(24, 30, 42, 0.80);
+	--nazem-rail: rgba(14, 18, 27, 0.70);
+	--nazem-control: rgba(157, 185, 247, 0.08);
+	--nazem-control-strong: rgba(157, 185, 247, 0.14);
+	--nazem-selected: rgba(157, 185, 247, 0.16);
+	--nazem-head: rgba(24, 30, 42, 0.96);
+	--nazem-float: rgba(28, 34, 46, 0.98);
+	--nazem-card: rgba(24, 30, 42, 0.88);
 	--nazem-line: rgba(157, 185, 247, 0.14);
-	--nazem-rail-line: rgba(255, 255, 255, 0.06);
+	--nazem-line-strong: rgba(157, 185, 247, 0.22);
 }
 
 /* ------------------------------------------------------------------ */
@@ -121,7 +127,7 @@
 
 .standard-sidebar-item.active-sidebar,
 .active-sidebar {
-	background-color: var(--nazem-tint);
+	background-color: var(--nazem-selected);
 }
 
 .standard-sidebar-item.active-sidebar .item-anchor,
@@ -168,10 +174,36 @@ body[data-path="login"] .page-card .page-card-head img.app-logo {
 }
 
 /* ------------------------------------------------------------------ */
-/* Glass: a soft backdrop behind translucent surfaces.                 */
-/* Off for print, high-contrast mode and "reduce transparency".        */
+/* Glass: colour for colour. Frappe's own tokens are swapped:          */
+/*   white  -> clear, so the page glass shows through                  */
+/*   gray   -> a darker glass (sidebar, dock, fields)                  */
+/*   lines  -> soft blue lines, so every division stays where it was   */
+/* Floating menus and sticky bars get a near-solid glass to stay       */
+/* readable. Off for print, high contrast and "reduce transparency".   */
 /* ------------------------------------------------------------------ */
 @media screen and (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+	:root,
+	[data-theme="light"],
+	[data-theme="dark"] {
+		--surface-base: transparent;
+		--surface-alpha-base: transparent;
+		--surface-elevation-1: var(--nazem-float);
+		--surface-elevation-2: var(--nazem-float);
+		--surface-elevation-3: var(--nazem-selected);
+		--surface-alpha-elevation-1: var(--nazem-float);
+		--surface-alpha-elevation-2: var(--nazem-float);
+		--surface-alpha-elevation-3: var(--nazem-selected);
+		--surface-sidebar: var(--nazem-rail);
+		--surface-alpha-sidebar: var(--nazem-rail);
+		--surface-gray-1: var(--nazem-control);
+		--surface-gray-2: var(--nazem-control);
+		--surface-gray-3: var(--nazem-control-strong);
+		--modal-bg: var(--nazem-float);
+		--popover-bg: var(--nazem-float);
+		--outline-gray-1: var(--nazem-line);
+		--outline-gray-2: var(--nazem-line-strong);
+	}
+
 	html {
 		background-color: var(--nazem-bg-bottom);
 		background-image: linear-gradient(
@@ -183,79 +215,44 @@ body[data-path="login"] .page-card .page-card-head img.app-logo {
 		background-attachment: fixed;
 	}
 
-	/* "html body" outranks the plain "body" rule some page bundles load later. */
 	html body {
 		background-color: transparent;
 	}
 
-	/* Desk */
-	.body-sidebar,
-	.dock {
-		background-color: var(--nazem-rail);
-		border-color: var(--nazem-rail-line);
-	}
-
-	/* The page area: tinted on the full-height section, so short pages
-	   (the apps screen) are tinted to the bottom too. */
+	/* The page area: one glass layer on the full-height section. */
 	.main-section {
 		background-color: var(--nazem-page);
 	}
 
-	.main-section > #body > .page-container {
-		background-color: transparent;
-	}
-
-	.page-container .page-head {
-		background-color: var(--nazem-head);
-		border-color: var(--nazem-line);
-	}
-
-	.page-container .page-form,
-	.page-container .layout-main-section-wrapper,
-	html .std-form-layout > .form-layout > .form-page,
-	html .form-tabs-list .form-tabs .nav-item .nav-link,
-	.grid-heading-row .grid-row,
-	.grid-heading-row .grid-static-col {
-		background-color: transparent;
-	}
-
-	/* Form tabs bar stays fixed at the top while the form scrolls under it. */
-	html .form-tabs-list {
-		background-color: var(--nazem-head);
-		border-color: var(--nazem-line);
-	}
-
-	/* The list's right column stays fixed while rows scroll sideways under it. */
-	.list-row .level-right,
-	.list-row-head .level-right {
+	/* Sticky bars: content scrolls under them. */
+	html .page-container .page-head,
+	html .form-tabs-list,
+	html .list-row .level-right,
+	html .list-row-head .level-right {
 		background-color: var(--nazem-head);
 	}
 
-	.form-grid {
-		background-color: var(--nazem-row-head);
-		border-color: var(--nazem-line);
-	}
-
-	html .form-grid .grid-footer {
-		background-color: transparent;
-	}
-
-	.list-row-head,
-	.report-wrapper .dt-header,
-	.grid-heading-row {
-		background-color: var(--nazem-row-head);
-	}
-
-	.frappe-list .list-row-container,
-	.form-section,
-	.grid-body .rows .grid-row {
-		border-color: var(--nazem-line);
+	/* Floating menus, pickers and panels. */
+	html .dropdown-menu,
+	html .awesomplete > [role="listbox"],
+	html .datepicker,
+	html .datepicker--pointer,
+	html .popover-header,
+	html .ql-mention-list-container,
+	html .side-panel,
+	html .sidebar-panel,
+	html .layout-side-section .overlay-sidebar,
+	html ul.diw-map-dropdown-portaled,
+	html [data-page-route="Workspaces"] .dropdown-list,
+	html [data-page-route="Workspaces"] .codex-editor .ce-inline-toolbar,
+	html #freeze {
+		background-color: var(--nazem-float);
 	}
 
 	/* Login and website pages */
 	.page-card {
 		background-color: var(--nazem-card);
-		border-color: var(--nazem-rail-line);
+		border-color: var(--nazem-line);
 	}
 
 	.navbar.navbar-light,

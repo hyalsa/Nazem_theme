@@ -69,7 +69,7 @@
    "fieldname": "erp_label_ar",
    "fieldtype": "Data",
    "label": "ERP App Name (Arabic)",
-   "placeholder": "ERP"
+   "placeholder": "الأعمال"
   },
   {
    "fieldname": "alerts_section",

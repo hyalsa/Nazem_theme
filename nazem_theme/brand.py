@@ -17,7 +17,7 @@ DEFAULTS = frappe._dict(
 	brand_name="Nazem",
 	brand_name_ar="ناظم",
 	erp_label="ERP",
-	erp_label_ar="ERP",
+	erp_label_ar="الأعمال",
 )
 
 # app -> product name to replace, plain names, icon, URL prefix of its own interface.
@@ -38,14 +38,14 @@ APPS = {
 	"hrms": {
 		"source_name": "Frappe HR",
 		"brand_name": "HR",
-		"brand_name_ar": "HR",
+		"brand_name_ar": "موارد بشرية",
 		"icon": "nazem-hrms",
 		"spa": ["/hrms"],
 	},
 	"crm": {
 		"source_name": "Frappe CRM",
 		"brand_name": "CRM",
-		"brand_name_ar": "CRM",
+		"brand_name_ar": "علاقات عملاء",
 		"icon": "nazem-crm",
 		"spa": ["/crm"],
 	},
