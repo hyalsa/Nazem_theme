@@ -1,0 +1,147 @@
+"""What runs while people use the system: names and icons on the way to the browser.
+
+Nothing here is saved; each function adjusts data that Frappe is about to send.
+Every function runs inside `guard`, so a failure leaves Frappe's original
+output untouched.
+"""
+
+import re
+
+import frappe
+
+from nazem_theme.brand import LOGO, get_brand, icon_url, match_app, tile_label
+from nazem_theme.monitor import guard, missed
+
+
+# ------------------------------------------------------------------
+# Desk boot: apps screen, sidebar app switcher, "Desktop Icons" layout
+# ------------------------------------------------------------------
+@guard("boot_session")
+def boot_session(bootinfo):
+	brand = get_brand()
+	if not brand.enabled:
+		return
+
+	lang = bootinfo.get("lang")
+	renamed = set()
+	for app in bootinfo.get("app_data") or []:
+		entry = match_app(app.get("app_name"), app.get("app_title"), brand)
+		if entry:
+			app["app_title"] = tile_label(entry, lang)
+			app["app_logo_url"] = entry["icon"]
+			renamed.add(app.get("app_name"))
+
+	if "erpnext" in brand.apps and "erpnext" not in renamed and bootinfo.get("app_data") is not None:
+		missed("boot_session", "ERPNext tile not found in boot app_data")
+
+	_desktop_icons(bootinfo, brand)
+
+	# The bare product name labels the ERP's tile and folder: show the tile name there.
+	messages = bootinfo.get("__messages")
+	erp = brand.apps.get("erpnext")
+	if erp and isinstance(messages, dict):
+		messages[erp["source_name"]] = tile_label(erp, lang)
+
+
+def _desktop_icons(bootinfo, brand):
+	"""App folders of the "Desktop Icons" layout take our icon.
+
+	A folder draws the app's own bundled icon when `desktop_icon_urls` lists one,
+	otherwise `logo_url`, so that entry is dropped and `logo_url` set.
+	"""
+	urls = bootinfo.get("desktop_icon_urls") or {}
+	for icon in bootinfo.get("desktop_icons") or []:
+		if icon.get("icon_type") != "App":
+			continue
+		entry = brand.apps.get(icon.get("app"))
+		if not entry:
+			continue
+		icon["logo_url"] = entry["icon"]
+		own = f"/{frappe.scrub(icon.get('label') or '')}.svg"
+		for variant, paths in (urls.get(icon.get("app")) or {}).items():
+			if isinstance(paths, list):
+				urls[icon["app"]][variant] = [p for p in paths if not p.endswith(own)]
+
+
+# ------------------------------------------------------------------
+# Apps screen (/apps). Same endpoint as Frappe's, same data, renamed.
+# ------------------------------------------------------------------
+def _core_apps(*args, **kwargs):
+	from frappe.apps import get_apps as core_get_apps
+
+	return core_get_apps()
+
+
+@frappe.whitelist()
+@guard("get_apps", fallback=_core_apps)
+def get_apps():
+	apps = _core_apps()
+	brand = get_brand()
+	if not brand.enabled:
+		return apps
+	for app in apps:
+		entry = match_app(app.get("name"), app.get("title"), brand)
+		if entry:
+			app["title"] = tile_label(entry)
+			app["logo"] = entry["icon"]
+	return apps
+
+
+# ------------------------------------------------------------------
+# Website pages and login: favicon and splash
+# ------------------------------------------------------------------
+@guard("update_website_context")
+def update_website_context(context):
+	if get_brand().enabled:
+		context["favicon"] = LOGO
+		context["splash_image"] = LOGO
+
+
+# ------------------------------------------------------------------
+# Separate interfaces (Frappe HR at /hrms, CRM at /crm, Helpdesk ...)
+#
+# Their page is a fixed HTML file inside each app. On its way out the tab
+# title, home-screen name and icons are replaced and the Nazem stylesheet is
+# linked. Their scripts and body are not touched.
+# ------------------------------------------------------------------
+SPA_CSS = "/assets/nazem_theme/css/nazem_spa.css"
+_TITLE = re.compile(r"<title>.*?</title>", re.S | re.I)
+_APPLE_TITLE = re.compile(r'(<meta\s+name="apple-mobile-web-app-title"\s+content=")[^"]*(")', re.I)
+_ICON = re.compile(r'(<link\b[^>]*\brel="(?:icon|shortcut icon|apple-touch-icon)"[^>]*\bhref=")[^"]*(")', re.I)
+
+
+def _spa_for(path: str, brand):
+	for app, entry in brand.apps.items():
+		for prefix in entry["spa"]:
+			if path == prefix or path.startswith(prefix + "/"):
+				return app, entry
+	return None, None
+
+
+@guard("after_request")
+def after_request(response, request):
+	if request.method != "GET" or response.status_code != 200:
+		return
+	if not (response.mimetype or "").startswith("text/html") or response.direct_passthrough:
+		return
+	brand = get_brand()
+	if not brand.enabled:
+		return
+	app, entry = _spa_for(request.path or "", brand)
+	if not entry:
+		return
+
+	html = response.get_data(as_text=True)
+	if SPA_CSS in html:
+		return
+	if "</head>" not in html or not _TITLE.search(html):
+		missed("after_request", f"{app}: page shell has no <head>/<title> to rebrand")
+		return
+
+	label = frappe.utils.escape_html(tile_label(entry))
+	icon = icon_url(app, 180)
+	html = _TITLE.sub(f"<title>{label}</title>", html, count=1)
+	html = _APPLE_TITLE.sub(rf"\g<1>{label}\g<2>", html)
+	html = _ICON.sub(rf"\g<1>{icon}\g<2>", html)
+	html = html.replace("</head>", f'<link rel="stylesheet" href="{SPA_CSS}">\n</head>', 1)
+	response.set_data(html)

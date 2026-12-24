@@ -1,0 +1,67 @@
+/*
+ * Nazem accent for the separate interfaces (Frappe HR at /hrms, CRM at /crm,
+ * Helpdesk ...). Linked by the server into their page; no script involved.
+ * Copyright (c) 2026 Hyal Establishment. All rights reserved.
+ *
+ * Colours only. To change them edit the block below, then:
+ *   bench build --app nazem_theme && bench --site <site> clear-cache
+ */
+
+/* الالوان */
+:root,
+[data-theme="light"] {
+	/* لون الازرار والعنصر المختار */
+	--nazem-accent: #1951fc;
+	/* عند مرور الماوس */
+	--nazem-accent-hover: #0b2cb1;
+	/* عند الضغط */
+	--nazem-accent-active: #03195b;
+	/* لون الكتابة فوق الزر */
+	--nazem-accent-fg: #ffffff;
+}
+
+[data-theme="dark"] {
+	--nazem-accent: #2459d5;
+	--nazem-accent-hover: #1d4ed8;
+	--nazem-accent-active: #0b2cb1;
+	--nazem-accent-fg: #ffffff;
+}
+
+/* Solid default buttons (frappe-ui paints them gray-10 or gray-7) */
+button.bg-surface-gray-10:not(:disabled),
+button.bg-surface-gray-7:not(:disabled) {
+	background-color: var(--nazem-accent);
+	color: var(--nazem-accent-fg);
+}
+
+button.bg-surface-gray-10:not(:disabled):hover,
+button.bg-surface-gray-7:not(:disabled):hover {
+	background-color: var(--nazem-accent-hover);
+}
+
+button.bg-surface-gray-10:not(:disabled):active,
+button.bg-surface-gray-7:not(:disabled):active {
+	background-color: var(--nazem-accent-active);
+}
+
+input[type="checkbox"]:checked,
+input[type="radio"]:checked {
+	color: var(--nazem-accent);
+	accent-color: var(--nazem-accent);
+}
+
+/*
+ * CRM: until its settings arrive, CRM draws its own built-in logo (an inline
+ * picture, 300x300 view box) and then swaps in the Nazem CRM logo, which shows
+ * as a flash. The built-in picture is painted with the Nazem CRM icon from the
+ * first frame and only that built-in picture's own strokes are made transparent,
+ * so the swap is invisible. It is a logo only; nothing functional is touched.
+ */
+svg.size-8[viewBox="0 0 300 300"] {
+	background: url("/assets/nazem_theme/images/nazem-crm.svg") center / contain no-repeat;
+}
+
+svg.size-8[viewBox="0 0 300 300"] > * {
+	fill-opacity: 0;
+	stroke-opacity: 0;
+}

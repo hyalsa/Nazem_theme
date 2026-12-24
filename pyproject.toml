@@ -1,0 +1,25 @@
+[project]
+name = "nazem_theme"
+authors = [
+    { name = "Hyal Establishment", email = "admin@hyal.sa" }
+]
+description = "Nazem branding and theme for Frappe and ERPNext. Proprietary."
+requires-python = ">=3.10"
+readme = "README.md"
+license = { text = "Proprietary" }
+dynamic = ["version"]
+dependencies = [
+    # "frappe~=16.0.0" # Installed and managed by bench.
+]
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "tab"

@@ -1,0 +1,246 @@
+/*
+ * Nazem theme for Frappe v16: desk, login and website pages.
+ * Copyright (c) 2026 Hyal Establishment. All rights reserved.
+ *
+ * Rules for this file:
+ *   - Colours and borders only (one exception: the login logo size). No sizes, margins, positions, shadows or blur,
+ *     so Frappe's layout stays exactly as Frappe draws it.
+ *   - Nothing is hidden.
+ *   - Status colours (red, green, orange) are left alone.
+ *
+ * To change a colour, edit the values in the two blocks below, then run:
+ *   bench build --app nazem_theme
+ *   bench --site <site> clear-cache
+ */
+
+/* ================================================================== */
+/* الالوان: الوضع الفاتح                                              */
+/* ================================================================== */
+:root,
+[data-theme="light"] {
+	/* لون التطبيق الاساسي: الازرار والروابط والعنصر المختار */
+	--nazem-accent: #1951fc;
+	/* لون الزر عند مرور الماوس */
+	--nazem-accent-hover: #0b2cb1;
+	/* لون الزر عند الضغط */
+	--nazem-accent-active: #03195b;
+	/* لون الكتابة فوق الزر */
+	--nazem-accent-fg: #ffffff;
+	/* لون الروابط داخل النصوص */
+	--nazem-link: #0b2cb1;
+	/* خلفية العنصر المختار في القائمة الجانبية */
+	--nazem-tint: rgba(25, 81, 252, 0.08);
+
+	/* الخلفية خلف كل شي: لون اعلى الشاشة */
+	--nazem-bg-top: #5b82e8;
+	/* الخلفية: لون الوسط */
+	--nazem-bg-middle: #a9bdec;
+	/* الخلفية: لون اسفل الشاشة */
+	--nazem-bg-bottom: #e3e8f2;
+
+	/* الشريط الجانبي: اخر رقم هو الشفافية، من 0 شفاف كامل الى 1 ابيض كامل */
+	--nazem-rail: rgba(255, 255, 255, 0.55);
+	/* الصفحة الرئيسية */
+	--nazem-page: rgba(255, 255, 255, 0.78);
+	/* راس الصفحة الثابت فوق، يحتاج شفافية اقل لان المحتوى يمر تحته */
+	--nazem-head: rgba(255, 255, 255, 0.92);
+	/* راس الجداول */
+	--nazem-row-head: rgba(25, 81, 252, 0.06);
+	/* لون الاطارات الخفيفة */
+	--nazem-line: rgba(11, 44, 177, 0.10);
+	/* لون اطار الشريط الجانبي */
+	--nazem-rail-line: rgba(255, 255, 255, 0.70);
+}
+
+/* ================================================================== */
+/* الالوان: الوضع الداكن                                              */
+/* ================================================================== */
+[data-theme="dark"] {
+	--nazem-accent: #2459d5;
+	--nazem-accent-hover: #1d4ed8;
+	--nazem-accent-active: #0b2cb1;
+	--nazem-accent-fg: #ffffff;
+	--nazem-link: #9db9f7;
+	--nazem-tint: rgba(157, 185, 247, 0.14);
+
+	--nazem-bg-top: #0b2cb1;
+	--nazem-bg-middle: #13214f;
+	--nazem-bg-bottom: #171c26;
+
+	--nazem-rail: rgba(20, 24, 31, 0.55);
+	--nazem-page: rgba(23, 27, 35, 0.84);
+	--nazem-head: rgba(23, 27, 35, 0.94);
+	--nazem-row-head: rgba(157, 185, 247, 0.08);
+	--nazem-line: rgba(157, 185, 247, 0.14);
+	--nazem-rail-line: rgba(255, 255, 255, 0.06);
+}
+
+/* ------------------------------------------------------------------ */
+/* Accent colour in Frappe's own tokens                                */
+/* ------------------------------------------------------------------ */
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+	--primary: var(--nazem-accent);
+	--primary-color: var(--nazem-accent);
+	--brand-color: var(--nazem-accent);
+	--btn-primary: var(--nazem-accent);
+	--progress-bar-bg: var(--nazem-accent);
+	--date-active-bg: var(--nazem-accent);
+	--date-active-text: var(--nazem-accent-fg);
+	--checkbox-color: var(--nazem-accent);
+}
+
+.es-button:not([data-theme]),
+.es-button[data-theme="gray"] {
+	--bt-solid-bg: var(--nazem-accent);
+	--bt-solid-bg-hover: var(--nazem-accent-hover);
+	--bt-solid-bg-active: var(--nazem-accent-active);
+	--bt-solid-fg: var(--nazem-accent-fg);
+}
+
+.btn.btn-primary {
+	background-color: var(--nazem-accent);
+	border-color: transparent;
+	color: var(--nazem-accent-fg);
+}
+
+.btn.btn-primary:hover,
+.btn.btn-primary:focus {
+	background-color: var(--nazem-accent-hover);
+	color: var(--nazem-accent-fg);
+}
+
+.btn.btn-primary:active {
+	background-color: var(--nazem-accent-active);
+	color: var(--nazem-accent-fg);
+}
+
+.standard-sidebar-item.active-sidebar,
+.active-sidebar {
+	background-color: var(--nazem-tint);
+}
+
+.standard-sidebar-item.active-sidebar .item-anchor,
+.active-sidebar .item-anchor,
+.form-tabs-list .form-tabs .nav-item .nav-link.active {
+	color: var(--nazem-link);
+}
+
+.form-tabs-list .form-tabs .nav-item .nav-link.active {
+	border-bottom-color: var(--nazem-accent);
+}
+
+.es-tabs__indicator,
+.switch-control .input-area:has(input:checked) ~ .switch-visual {
+	background-color: var(--nazem-accent);
+}
+
+.ql-editor a,
+.web-page-content a:not(.btn),
+.from-markdown a:not(.btn) {
+	color: var(--nazem-link);
+}
+
+/* The one size rule: Frappe caps the login logo at 32px, too small for the Nazem mark. */
+.page-card .page-card-head img.app-logo {
+	width: auto;
+	height: 64px;
+	max-height: 64px;
+	max-width: 100%;
+	object-fit: contain;
+}
+
+/* ------------------------------------------------------------------ */
+/* Glass: a soft backdrop behind translucent surfaces.                 */
+/* Off for print, high-contrast mode and "reduce transparency".        */
+/* ------------------------------------------------------------------ */
+@media screen and (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+	html {
+		background-color: var(--nazem-bg-bottom);
+		background-image: linear-gradient(
+			200deg,
+			var(--nazem-bg-top) 0%,
+			var(--nazem-bg-middle) 45%,
+			var(--nazem-bg-bottom) 100%
+		);
+		background-attachment: fixed;
+	}
+
+	/* "html body" outranks the plain "body" rule some page bundles load later. */
+	html body {
+		background-color: transparent;
+	}
+
+	/* Desk */
+	.body-sidebar,
+	.dock {
+		background-color: var(--nazem-rail);
+		border-color: var(--nazem-rail-line);
+	}
+
+	/* The page area: tinted on the full-height section, so short pages
+	   (the apps screen) are tinted to the bottom too. */
+	.main-section {
+		background-color: var(--nazem-page);
+	}
+
+	.main-section > #body > .page-container {
+		background-color: transparent;
+	}
+
+	.page-container .page-head {
+		background-color: var(--nazem-head);
+		border-color: var(--nazem-line);
+	}
+
+	.page-container .page-form,
+	.page-container .layout-main-section-wrapper,
+	.page-container .form-page,
+	.grid-heading-row .grid-row,
+	.grid-heading-row .grid-static-col {
+		background-color: transparent;
+	}
+
+	/* The list's right column stays fixed while rows scroll sideways under it. */
+	.list-row .level-right,
+	.list-row-head .level-right {
+		background-color: var(--nazem-head);
+	}
+
+	.form-grid {
+		background-color: var(--nazem-row-head);
+		border-color: var(--nazem-line);
+	}
+
+	.list-row-head,
+	.report-wrapper .dt-header,
+	.grid-heading-row {
+		background-color: var(--nazem-row-head);
+	}
+
+	.frappe-list .list-row-container,
+	.form-section,
+	.grid-body .rows .grid-row {
+		border-color: var(--nazem-line);
+	}
+
+	/* Login and website pages */
+	.page-card {
+		background-color: var(--nazem-page);
+		border-color: var(--nazem-rail-line);
+	}
+
+	.navbar.navbar-light,
+	.web-footer {
+		background-color: var(--nazem-head);
+		border-color: var(--nazem-line);
+	}
+}
+
+@media print {
+	html,
+	html body {
+		background: #ffffff;
+	}
+}

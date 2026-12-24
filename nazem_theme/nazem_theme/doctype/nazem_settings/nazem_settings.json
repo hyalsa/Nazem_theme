@@ -1,0 +1,118 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-24 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "issingle": 1,
+ "module": "Nazem Theme",
+ "name": "Nazem Settings",
+ "owner": "Administrator",
+ "modified": "2026-12-24 12:00:00.000000",
+ "modified_by": "Administrator",
+ "track_changes": 1,
+ "hide_toolbar": 0,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "description": "Nazem brand. Open to the Administrator account only.",
+ "field_order": [
+  "enabled",
+  "names_section",
+  "brand_name",
+  "erp_label",
+  "column_break_names",
+  "brand_name_ar",
+  "erp_label_ar",
+  "alerts_section",
+  "alert_email",
+  "state_section",
+  "previous_settings",
+  "managed_translations"
+ ],
+ "fields": [
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enable Nazem Brand",
+   "default": "1"
+  },
+  {
+   "fieldname": "names_section",
+   "fieldtype": "Section Break",
+   "label": "Names",
+   "description": "System name appears in titles, emails and the browser tab. ERP name appears under the ERP app's icon."
+  },
+  {
+   "fieldname": "brand_name",
+   "fieldtype": "Data",
+   "label": "System Name (English)",
+   "placeholder": "Nazem"
+  },
+  {
+   "fieldname": "erp_label",
+   "fieldtype": "Data",
+   "label": "ERP App Name (English)",
+   "placeholder": "Nazem ERP"
+  },
+  {
+   "fieldname": "column_break_names",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "brand_name_ar",
+   "fieldtype": "Data",
+   "label": "System Name (Arabic)",
+   "placeholder": "ناظم"
+  },
+  {
+   "fieldname": "erp_label_ar",
+   "fieldtype": "Data",
+   "label": "ERP App Name (Arabic)",
+   "placeholder": "ناظم ERP"
+  },
+  {
+   "fieldname": "alerts_section",
+   "fieldtype": "Section Break",
+   "label": "Alerts",
+   "description": "When a part of Nazem fails or cannot do its job, a short email with an error code is sent here. Details stay in logs/nazem_theme.log on the server."
+  },
+  {
+   "fieldname": "alert_email",
+   "fieldtype": "Data",
+   "label": "Alert Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "state_section",
+   "fieldtype": "Section Break",
+   "hidden": 1,
+   "label": "Saved State"
+  },
+  {
+   "fieldname": "previous_settings",
+   "fieldtype": "Long Text",
+   "hidden": 1,
+   "read_only": 1,
+   "label": "Previous Settings"
+  },
+  {
+   "fieldname": "managed_translations",
+   "fieldtype": "Long Text",
+   "hidden": 1,
+   "read_only": 1,
+   "label": "Managed Translations"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 0,
+   "print": 0,
+   "share": 0
+  }
+ ]
+}
