@@ -49,6 +49,7 @@ STEP_NAMES = {
 	"apply_brand": "Apply after saving settings",
 	"language_change": "Names for a new language",
 	"send_alerts": "Alert emails",
+	"app_change": "Another app installed or removed",
 }
 
 
@@ -62,6 +63,7 @@ def guard(step: str, fallback=None):
 		@functools.wraps(fn)
 		def wrapper(*args, **kwargs):
 			frappe.local.nazem_missed = False
+			frappe.local.nazem_idle = False
 			frappe.local.nazem_step = step
 			try:
 				result = fn(*args, **kwargs)
@@ -71,13 +73,18 @@ def guard(step: str, fallback=None):
 					return fallback(*args, **kwargs) if callable(fallback) else fallback
 				except Exception:
 					return None
-			if not getattr(frappe.local, "nazem_missed", False):
+			if not getattr(frappe.local, "nazem_missed", False) and not getattr(frappe.local, "nazem_idle", False):
 				_ok(step)
 			return result
 
 		return wrapper
 
 	return decorator
+
+
+def idle():
+	"""Called by a step that had nothing to do this time, so the run is not counted as "ok"."""
+	frappe.local.nazem_idle = True
 
 
 def missed(step: str | None, reason: str):
@@ -170,6 +177,13 @@ class _state:
 		return False
 
 
+def forget_state():
+	"""Uninstall: remove the state file. The log file stays as a record."""
+	import shutil
+
+	shutil.rmtree(frappe.get_site_path("private", "nazem_theme"), ignore_errors=True)
+
+
 def _logger():
 	return frappe.logger("nazem_theme", allow_site=True, file_count=10)
 
@@ -177,6 +191,7 @@ def _logger():
 # ------------------------------------------------------------------
 # Email alerts (scheduler, so nothing is written during a page request)
 # ------------------------------------------------------------------
+@guard("send_alerts")
 def send_alerts():
 	email = _alert_email()
 	with _state() as state:
@@ -185,7 +200,7 @@ def send_alerts():
 		if codes and not email:
 			state["pending"] = codes + state["pending"]  # kept until an address is set
 	if not codes:
-		return
+		return idle()
 	if not email:
 		_logger().warning("alerts | no alert email in Nazem Settings, waiting: " + ", ".join(codes))
 		return
@@ -270,8 +285,60 @@ def report():
 		out.append(f"           {e['detail']}")
 	if not events:
 		out.append("  none")
+	out += ["", "Setup and conflicts:"]
+	out += [f"  {state:7} {text}" for state, text in _environment()]
 	out += ["", "Full tracebacks: logs/nazem_theme.log"]
 	print("\n".join(out))
+
+
+def _environment() -> list[tuple[str, str]]:
+	"""Things outside this app that decide whether it works: other apps' hooks, the build, workers, email."""
+	rows = []
+
+	def add(ok, good, bad):
+		rows.append(("ok", good) if ok else ("warn", bad))
+
+	try:
+		from frappe.utils import get_assets_json
+
+		built = get_assets_json()
+		missing = [n for n in ("nazem.bundle.css", "nazem_spa.bundle.css", "nazem_crm.bundle.css") if not built.get(n)]
+		add(not missing, "Stylesheets are built", f"Not built: {', '.join(missing)}. Run: bench build --app nazem_theme")
+
+		override = (frappe.get_hooks("override_whitelisted_methods") or {}).get("frappe.apps.get_apps") or []
+		winner = override[-1] if override else None
+		add(
+			winner == "nazem_theme.runtime.get_apps",
+			"Apps screen: Nazem answers frappe.apps.get_apps",
+			f"Another app answers frappe.apps.get_apps ({winner}); app names on the apps screen may not change",
+		)
+
+		for hook in ("boot_session", "update_website_context", "after_request"):
+			chain = frappe.get_hooks(hook) or []
+			ours = [h for h in chain if h.startswith("nazem_theme.")]
+			add(
+				bool(ours) and chain[-1] == ours[0],
+				f"{hook}: Nazem runs last ({len(chain)} in the chain)",
+				f"{hook}: an app runs after Nazem and may undo it: {chain[chain.index(ours[0]) + 1 :] if ours else chain}",
+			)
+
+		from frappe.utils.scheduler import is_scheduler_disabled
+
+		add(not is_scheduler_disabled(verbose=False), "Scheduler is on (alert emails can leave)",
+			"Scheduler is OFF: alert emails will not be sent. Run: bench --site <site> enable-scheduler")
+
+		has_mail = bool(frappe.db.exists("Email Account", {"enable_outgoing": 1, "default_outgoing": 1}))
+		add(has_mail, "Default outgoing email account exists", "No default outgoing Email Account: alert emails cannot be sent")
+		add(bool(_alert_email()), "Alert email is set", "Alert email is not set in Nazem Settings")
+
+		add(
+			not frappe.conf.get("server_script_enabled"),
+			"Server scripts are disabled (Nazem Settings stay Administrator-only)",
+			"Server scripts are ENABLED: a System Manager can read or change Nazem Settings through the System Console",
+		)
+	except Exception as e:
+		rows.append(("warn", f"Could not finish the checks: {type(e).__name__}: {e}"))
+	return rows
 
 
 def test_alert():

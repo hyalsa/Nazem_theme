@@ -11,8 +11,9 @@ app_license = "Proprietary"
 # ------------------------------------------------------------------
 # Theme: one stylesheet for desk, login and website pages
 # ------------------------------------------------------------------
-app_include_css = ["/assets/nazem_theme/css/nazem.css"]
-web_include_css = ["/assets/nazem_theme/css/nazem.css"]
+# Built files: their name changes with every build, so browsers never show old colours.
+app_include_css = ["nazem.bundle.css"]
+web_include_css = ["nazem.bundle.css"]
 
 # ------------------------------------------------------------------
 # Names and icons, adjusted on the server before anything reaches the browser
@@ -48,3 +49,7 @@ scheduler_events = {
 after_install = "nazem_theme.install.after_install"
 after_migrate = "nazem_theme.install.after_migrate"
 before_uninstall = "nazem_theme.install.before_uninstall"
+
+# Another app installed or removed later (CRM, Helpdesk ...): re-apply at once.
+after_app_install = "nazem_theme.install.on_app_change"
+after_app_uninstall = "nazem_theme.install.on_app_change"

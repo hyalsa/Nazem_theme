@@ -49,19 +49,3 @@ input[type="radio"]:checked {
 	color: var(--nazem-accent);
 	accent-color: var(--nazem-accent);
 }
-
-/*
- * CRM: until its settings arrive, CRM draws its own built-in logo (an inline
- * picture, 300x300 view box) and then swaps in the Nazem CRM logo, which shows
- * as a flash. The built-in picture is painted with the Nazem CRM icon from the
- * first frame and only that built-in picture's own strokes are made transparent,
- * so the swap is invisible. It is a logo only; nothing functional is touched.
- */
-svg.size-8[viewBox="0 0 300 300"] {
-	background: url("/assets/nazem_theme/images/nazem-crm.svg") center / contain no-repeat;
-}
-
-svg.size-8[viewBox="0 0 300 300"] > * {
-	fill-opacity: 0;
-	stroke-opacity: 0;
-}

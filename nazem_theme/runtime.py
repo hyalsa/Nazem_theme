@@ -10,7 +10,19 @@ import re
 import frappe
 
 from nazem_theme.brand import LOGO, get_brand, icon_url, match_app, tile_label
-from nazem_theme.monitor import guard, missed
+from nazem_theme.monitor import guard, idle, missed
+
+DESK_CSS = "nazem.bundle.css"
+SPA_CSS = "nazem_spa.bundle.css"
+# Extra stylesheet for one app's page only.
+SPA_APP_CSS = {"crm": "nazem_crm.bundle.css"}
+
+
+def built_css(name: str) -> str | None:
+	"""URL of a built stylesheet (its file name changes with every build), or None if not built."""
+	from frappe.utils import get_assets_json
+
+	return get_assets_json().get(name)
 
 
 # ------------------------------------------------------------------
@@ -20,7 +32,10 @@ from nazem_theme.monitor import guard, missed
 def boot_session(bootinfo):
 	brand = get_brand()
 	if not brand.enabled:
-		return
+		return idle()
+
+	if not built_css(DESK_CSS):
+		missed("boot_session", "theme stylesheet is not built: run bench build --app nazem_theme")
 
 	lang = bootinfo.get("lang")
 	renamed = set()
@@ -78,6 +93,7 @@ def get_apps():
 	apps = _core_apps()
 	brand = get_brand()
 	if not brand.enabled:
+		idle()
 		return apps
 	for app in apps:
 		entry = match_app(app.get("name"), app.get("title"), brand)
@@ -92,9 +108,10 @@ def get_apps():
 # ------------------------------------------------------------------
 @guard("update_website_context")
 def update_website_context(context):
-	if get_brand().enabled:
-		context["favicon"] = LOGO
-		context["splash_image"] = LOGO
+	if not get_brand().enabled:
+		return idle()
+	context["favicon"] = LOGO
+	context["splash_image"] = LOGO
 
 
 # ------------------------------------------------------------------
@@ -104,7 +121,6 @@ def update_website_context(context):
 # title, home-screen name and icons are replaced and the Nazem stylesheet is
 # linked. Their scripts and body are not touched.
 # ------------------------------------------------------------------
-SPA_CSS = "/assets/nazem_theme/css/nazem_spa.css"
 _TITLE = re.compile(r"<title>.*?</title>", re.S | re.I)
 _APPLE_TITLE = re.compile(r'(<meta\s+name="apple-mobile-web-app-title"\s+content=")[^"]*(")', re.I)
 _ICON = re.compile(r'(<link\b[^>]*\brel="(?:icon|shortcut icon|apple-touch-icon)"[^>]*\bhref=")[^"]*(")', re.I)
@@ -121,27 +137,36 @@ def _spa_for(path: str, brand):
 @guard("after_request")
 def after_request(response, request):
 	if request.method != "GET" or response.status_code != 200:
-		return
+		return idle()
 	if not (response.mimetype or "").startswith("text/html") or response.direct_passthrough:
-		return
+		return idle()
 	brand = get_brand()
 	if not brand.enabled:
-		return
+		return idle()
 	app, entry = _spa_for(request.path or "", brand)
 	if not entry:
-		return
+		return idle()
 
 	html = response.get_data(as_text=True)
-	if SPA_CSS in html:
-		return
+	if "nazem_spa.bundle" in html:
+		return idle()
 	if "</head>" not in html or not _TITLE.search(html):
 		missed("after_request", f"{app}: page shell has no <head>/<title> to rebrand")
 		return
 
 	label = frappe.utils.escape_html(tile_label(entry))
 	icon = icon_url(app, 180)
-	html = _TITLE.sub(f"<title>{label}</title>", html, count=1)
-	html = _APPLE_TITLE.sub(rf"\g<1>{label}\g<2>", html)
-	html = _ICON.sub(rf"\g<1>{icon}\g<2>", html)
-	html = html.replace("</head>", f'<link rel="stylesheet" href="{SPA_CSS}">\n</head>', 1)
+	# Functions as replacements: the text is inserted as it is, never read as a pattern.
+	html = _TITLE.sub(lambda m: f"<title>{label}</title>", html, count=1)
+	html = _APPLE_TITLE.sub(lambda m: m.group(1) + label + m.group(2), html)
+	html = _ICON.sub(lambda m: m.group(1) + icon + m.group(2), html)
+
+	links = ""
+	for name in (SPA_CSS, SPA_APP_CSS.get(app)):
+		url = built_css(name) if name else None
+		if url:
+			links += f'<link rel="stylesheet" href="{frappe.utils.escape_html(url)}">\n'
+		elif name:
+			missed("after_request", f"{name} is not built: run bench build --app nazem_theme")
+	html = html.replace("</head>", links + "</head>", 1)
 	response.set_data(html)

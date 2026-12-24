@@ -1,0 +1,20 @@
+/*
+ * Nazem, CRM page only. Linked by the server into /crm; no script involved.
+ * Copyright (c) 2026 Hyal Establishment. All rights reserved.
+ */
+
+/*
+ * CRM: until its settings arrive, CRM draws its own built-in logo (an inline
+ * picture, 300x300 view box) and then swaps in the CRM icon set by Nazem, which shows
+ * as a flash. The built-in picture is painted with that same icon from the
+ * first frame and only that built-in picture's own strokes are made transparent,
+ * so the swap is invisible. It is a logo only; nothing functional is touched.
+ */
+svg.size-8[viewBox="0 0 300 300"] {
+	background: url("/assets/nazem_theme/images/nazem-crm.svg") center / contain no-repeat;
+}
+
+svg.size-8[viewBox="0 0 300 300"] > * {
+	fill-opacity: 0;
+	stroke-opacity: 0;
+}

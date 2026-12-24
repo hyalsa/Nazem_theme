@@ -15,6 +15,7 @@
 - لا يوجد اي كود JavaScript من التطبيق. كل التغيير يصير في السيرفر قبل ما توصل الصفحة للمتصفح.
 - لا يضيف اي رابط او دالة جديدة يقدر المتصفح يطلبها.
 - اعدادات ناظم (Nazem Settings) يفتحها حساب Administrator فقط، حتى لو عند مستخدم ثاني صلاحية مدير نظام.
+- هذا القفل يعتمد على بقاء server scripts معطلة في السيرفر (وهو الوضع الافتراضي). لا تفعل `server_script_enabled`.
 - لا يعدل اي ملف من ملفات Frappe او ERPNext او غيرها.
 
 ## التركيب
@@ -49,7 +50,8 @@ bench --site <site> uninstall-app nazem_theme --yes
 
 ## تعديل الالوان
 
-كل الالوان في اول ملف `nazem_theme/public/css/nazem.css`، وجنب كل لون ملاحظة توضح وش يغير.
+كل الالوان في اول ملف `nazem_theme/public/css/nazem.bundle.css`، وجنب كل لون ملاحظة توضح وش يغير.
+البناء يعطي الملف اسما جديدا كل مرة، فالمتصفحات تحمل الالوان الجديدة بدون مسح الكاش.
 بعد التعديل:
 
 ```
@@ -72,7 +74,11 @@ bench --site <site> clear-cache
 اوامر السيرفر:
 
 ```
-bench --site <site> execute nazem_theme.monitor.report        # حالة كل جزء والاخطاء
+bench --site <site> execute nazem_theme.monitor.report        # حالة كل جزء والاخطاء والتعارضات
 bench --site <site> execute nazem_theme.monitor.test_alert    # ايميل تجربة
 bench --site <site> execute nazem_theme.monitor.clear_events  # مسح السجل بعد حل المشكلة
 ```
+
+## الاختبار
+
+خطة الاختبار الكاملة في ملف `TEST_PLAN.md`.

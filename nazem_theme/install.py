@@ -46,14 +46,31 @@ def after_install():
 @guard("after_migrate")
 def after_migrate():
 	# Every `bench migrate`: strings added by a newer Frappe / ERPNext get the names too.
-	if frappe.db.exists("DocType", SETTINGS):
-		ensure_settings()
-		apply_brand()
+	if not frappe.db.exists("DocType", SETTINGS):
+		return missed("after_migrate", "Nazem Settings doctype not found")
+	ensure_settings()
+	apply_brand()
 
 
 @guard("before_uninstall")
 def before_uninstall():
 	remove_brand()
+	from nazem_theme.monitor import forget_state, idle
+
+	forget_state()
+	idle()  # nothing is recorded after the state file is removed
+
+
+@guard("app_change")
+def on_app_change(app=None, *args, **kwargs):
+	"""Another app was installed or removed: its names, icons and settings follow at once."""
+	from nazem_theme.monitor import idle
+
+	if app == "nazem_theme" or not frappe.db.exists("DocType", SETTINGS):
+		return idle()
+	if "nazem_theme" not in frappe.get_installed_apps():
+		return idle()
+	apply_brand()
 
 
 def on_settings_change(doc, method=None):
@@ -69,14 +86,16 @@ def apply_brand_guarded():
 @guard("language_change")
 def on_language_change(doc, method=None):
 	"""Someone switched to a language that has no Nazem names yet."""
+	from nazem_theme.monitor import idle
+
 	if frappe.flags.in_install or frappe.flags.in_migrate or frappe.flags.in_uninstall:
-		return
+		return idle()
 	lang = doc.get("language")
 	if not lang or not doc.has_value_changed("language") or not get_brand().enabled:
-		return
+		return idle()
 	managed = _get_json("managed_translations", [])
 	if managed and frappe.db.exists("Translation", {"language": lang, "name": ("in", managed)}):
-		return
+		return idle()
 	frappe.enqueue("nazem_theme.install.sync_translations_job", queue="short", enqueue_after_commit=True)
 
 
@@ -136,7 +155,13 @@ def apply_brand():
 	_set_json("previous_settings", backup)
 
 	sync_translations(brand)
+	_forget_history()
 	_clear_caches()
+
+
+def _forget_history():
+	"""No change history is kept for Nazem Settings: other System Managers could read it."""
+	frappe.db.delete("Version", {"ref_doctype": SETTINGS})
 
 
 def remove_brand():
@@ -148,6 +173,7 @@ def remove_brand():
 		if frappe.db.exists("Translation", name):
 			frappe.delete_doc("Translation", name, ignore_permissions=True, force=True)
 	_set_json("managed_translations", [])
+	_forget_history()
 	_clear_caches()
 
 
