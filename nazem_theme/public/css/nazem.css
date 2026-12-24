@@ -46,7 +46,7 @@
 	--nazem-control-strong: rgba(25, 81, 252, 0.12);
 	/* العنصر المختار في القائمة الجانبية */
 	--nazem-selected: rgba(255, 255, 255, 0.72);
-	/* الاشياء الثابتة فوق والمحتوى يمر تحتها: راس الصفحة وتبويبات النموذج */
+	/* شريط الموقع العلوي في صفحات الموقع العامة */
 	--nazem-head: rgba(236, 245, 255, 0.94);
 	/* القوائم المنسدلة والنوافذ المنبثقة: شبه صلبة عشان تنقرا */
 	--nazem-float: rgba(246, 250, 255, 0.98);
@@ -224,12 +224,21 @@ body[data-path="login"] .page-card .page-card-head img.app-logo {
 		background-color: var(--nazem-page);
 	}
 
-	/* Sticky bars: content scrolls under them. */
+	/*
+	 * Sticky bars (page header, form tabs, list's right column): content
+	 * scrolls under them, so they cannot be see-through. They repaint the
+	 * same backdrop and page glass themselves, pinned to the screen, so they
+	 * look exactly like the page around them while hiding what passes under.
+	 */
 	html .page-container .page-head,
 	html .form-tabs-list,
 	html .list-row .level-right,
 	html .list-row-head .level-right {
-		background-color: var(--nazem-head);
+		background-color: var(--nazem-bg-bottom);
+		background-image:
+			linear-gradient(var(--nazem-page), var(--nazem-page)),
+			linear-gradient(200deg, var(--nazem-bg-top) 0%, var(--nazem-bg-middle) 45%, var(--nazem-bg-bottom) 100%);
+		background-attachment: fixed;
 	}
 
 	/* Floating menus, pickers and panels. */
