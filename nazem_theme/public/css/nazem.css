@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Hyal Establishment. All rights reserved.
  *
  * Rules for this file:
- *   - Colours and borders only (one exception: the login logo size). No sizes, margins, positions, shadows or blur,
+ *   - Colours and borders only (one exception: the logo on the login page). No sizes, margins, positions, shadows or blur,
  *     so Frappe's layout stays exactly as Frappe draws it.
  *   - Nothing is hidden.
  *   - Status colours (red, green, orange) are left alone.
@@ -40,10 +40,12 @@
 
 	/* الشريط الجانبي: اخر رقم هو الشفافية، من 0 شفاف كامل الى 1 ابيض كامل */
 	--nazem-rail: rgba(255, 255, 255, 0.55);
-	/* الصفحة الرئيسية */
-	--nazem-page: rgba(255, 255, 255, 0.78);
+	/* الصفحة الرئيسية: سماوي شفاف، افتح درجة من الشريط الجانبي */
+	--nazem-page: rgba(232, 244, 255, 0.70);
 	/* راس الصفحة الثابت فوق، يحتاج شفافية اقل لان المحتوى يمر تحته */
-	--nazem-head: rgba(255, 255, 255, 0.92);
+	--nazem-head: rgba(236, 246, 255, 0.90);
+	/* بطاقة تسجيل الدخول */
+	--nazem-card: rgba(255, 255, 255, 0.82);
 	/* راس الجداول */
 	--nazem-row-head: rgba(25, 81, 252, 0.06);
 	/* لون الاطارات الخفيفة */
@@ -70,6 +72,7 @@
 	--nazem-rail: rgba(20, 24, 31, 0.55);
 	--nazem-page: rgba(23, 27, 35, 0.84);
 	--nazem-head: rgba(23, 27, 35, 0.94);
+	--nazem-card: rgba(23, 27, 35, 0.86);
 	--nazem-row-head: rgba(157, 185, 247, 0.08);
 	--nazem-line: rgba(157, 185, 247, 0.14);
 	--nazem-rail-line: rgba(255, 255, 255, 0.06);
@@ -142,11 +145,24 @@
 	color: var(--nazem-link);
 }
 
-/* The one size rule: Frappe caps the login logo at 32px, too small for the Nazem mark. */
-.page-card .page-card-head img.app-logo {
+/*
+ * The one layout exception, login page only: the Nazem logo sits above the
+ * sign-in card instead of inside it, and the card moves down to make room.
+ * The logo element stays where Frappe puts it; it is only drawn higher.
+ */
+body[data-path="login"] .page-card {
+	position: relative;
+	margin-top: 140px;
+}
+
+body[data-path="login"] .page-card .page-card-head img.app-logo {
+	position: absolute;
+	top: -124px;
+	left: 50%;
+	transform: translateX(-50%);
 	width: auto;
-	height: 64px;
-	max-height: 64px;
+	height: 96px;
+	max-height: 96px;
 	max-width: 100%;
 	object-fit: contain;
 }
@@ -196,10 +212,17 @@
 
 	.page-container .page-form,
 	.page-container .layout-main-section-wrapper,
-	.page-container .form-page,
+	html .std-form-layout > .form-layout > .form-page,
+	html .form-tabs-list .form-tabs .nav-item .nav-link,
 	.grid-heading-row .grid-row,
 	.grid-heading-row .grid-static-col {
 		background-color: transparent;
+	}
+
+	/* Form tabs bar stays fixed at the top while the form scrolls under it. */
+	html .form-tabs-list {
+		background-color: var(--nazem-head);
+		border-color: var(--nazem-line);
 	}
 
 	/* The list's right column stays fixed while rows scroll sideways under it. */
@@ -211,6 +234,10 @@
 	.form-grid {
 		background-color: var(--nazem-row-head);
 		border-color: var(--nazem-line);
+	}
+
+	html .form-grid .grid-footer {
+		background-color: transparent;
 	}
 
 	.list-row-head,
@@ -227,7 +254,7 @@
 
 	/* Login and website pages */
 	.page-card {
-		background-color: var(--nazem-page);
+		background-color: var(--nazem-card);
 		border-color: var(--nazem-rail-line);
 	}
 

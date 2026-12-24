@@ -16,12 +16,20 @@ DEFAULTS = frappe._dict(
 	enabled=1,
 	brand_name="Nazem",
 	brand_name_ar="ناظم",
-	erp_label="Nazem ERP",
-	erp_label_ar="ناظم ERP",
+	erp_label="ERP",
+	erp_label_ar="ERP",
 )
 
-# app -> product name to replace, brand names, icon, URL prefix of its own interface.
+# app -> product name to replace, plain names, icon, URL prefix of its own interface.
+# Apps carry plain names (ERP, HR, CRM ...); only the system itself is called Nazem.
 APPS = {
+	"frappe": {
+		"source_name": "Frappe Framework",
+		"brand_name": "Framework",
+		"brand_name_ar": "إطار العمل",
+		"icon": "nazem-frappe",
+		"spa": [],
+	},
 	"erpnext": {
 		"source_name": "ERPNext",
 		"icon": "nazem-erpnext",
@@ -29,43 +37,43 @@ APPS = {
 	},
 	"hrms": {
 		"source_name": "Frappe HR",
-		"brand_name": "Nazem HR",
-		"brand_name_ar": "ناظم HR",
+		"brand_name": "HR",
+		"brand_name_ar": "HR",
 		"icon": "nazem-hrms",
 		"spa": ["/hrms"],
 	},
 	"crm": {
 		"source_name": "Frappe CRM",
-		"brand_name": "Nazem CRM",
-		"brand_name_ar": "ناظم CRM",
+		"brand_name": "CRM",
+		"brand_name_ar": "CRM",
 		"icon": "nazem-crm",
 		"spa": ["/crm"],
 	},
 	"helpdesk": {
 		"source_name": "Frappe Helpdesk",
-		"brand_name": "Nazem Helpdesk",
-		"brand_name_ar": "ناظم للدعم",
+		"brand_name": "Helpdesk",
+		"brand_name_ar": "الدعم الفني",
 		"icon": "nazem-helpdesk",
 		"spa": ["/helpdesk"],
 	},
 	"insights": {
 		"source_name": "Frappe Insights",
-		"brand_name": "Nazem Insights",
-		"brand_name_ar": "تحليلات ناظم",
+		"brand_name": "Insights",
+		"brand_name_ar": "التحليلات",
 		"icon": "nazem-insights",
 		"spa": ["/insights"],
 	},
 	"lms": {
 		"source_name": "Frappe LMS",
-		"brand_name": "Nazem Learning",
-		"brand_name_ar": "ناظم للتعلم",
+		"brand_name": "Learning",
+		"brand_name_ar": "التعلم",
 		"icon": "nazem-lms",
 		"spa": ["/lms"],
 	},
 	"drive": {
 		"source_name": "Frappe Drive",
-		"brand_name": "Nazem Drive",
-		"brand_name_ar": "ناظم للملفات",
+		"brand_name": "Drive",
+		"brand_name_ar": "الملفات",
 		"icon": "nazem-drive",
 		"spa": ["/drive"],
 	},
@@ -135,7 +143,7 @@ def system_name(lang: str | None = None, brand=None) -> str:
 
 
 def tile_label(entry: dict, lang: str | None = None) -> str:
-	"""Name under an app's icon (Nazem ERP, Nazem HR ...)."""
+	"""Name under an app's icon (ERP, HR, CRM ...)."""
 	return entry["label_ar"] if is_arabic(lang or current_lang()) else entry["label"]
 
 
