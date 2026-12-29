@@ -9,7 +9,7 @@
  * so the swap is invisible. It is a logo only; nothing functional is touched.
  */
 svg[viewBox="0 0 118 118"] {
-	background: url("/assets/nazem_theme/images/nazem-helpdesk.svg") center / contain no-repeat;
+	background: var(--nazem-pic-helpdesk, url("/assets/nazem_theme/images/nazem-helpdesk.svg")) center / contain no-repeat;
 }
 
 svg[viewBox="0 0 118 118"] > * {

@@ -234,7 +234,7 @@ body[data-path="login"] .page-card .page-card-head img.app-logo {
 	}
 
 	html[data-theme-mode] .dock .dock-logo .header-logo img {
-		content: url("/assets/nazem_theme/images/nazem-logo.webp");
+		content: var(--nazem-pic-logo, url("/assets/nazem_theme/images/nazem-logo.webp"));
 		transform: scale(1.18);
 	}
 

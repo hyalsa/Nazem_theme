@@ -40,6 +40,7 @@ _last_ok: dict[str, float] = {}
 
 STYLESHEETS = (
 	"nazem.bundle.css",
+	"nazem_links.bundle.css",
 	"nazem_spa.bundle.css",
 	"nazem_hrms.bundle.css",
 	"nazem_crm.bundle.css",
@@ -51,7 +52,7 @@ STEP_NAMES = {
 	"get_apps": "Apps screen",
 	"update_website_context": "Website favicon",
 	"after_request": "HR / CRM / Helpdesk pages",
-	"apps_menu": "Menu of the apps screen",
+	"maker_links": "Links to the makers' sites",
 	"new_user": "Welcome checklists of a new user",
 	"after_install": "Install",
 	"after_migrate": "Re-apply after update",

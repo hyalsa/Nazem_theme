@@ -1,0 +1,25 @@
+{
+	"name": "Helpdesk",
+	"short_name": "Helpdesk",
+	"id": "/helpdesk",
+	"start_url": "/helpdesk",
+	"scope": "/helpdesk",
+	"display": "standalone",
+	"lang": "en",
+	"background_color": "#ffffff",
+	"theme_color": "#ffffff",
+	"icons": [
+		{
+			"src": "/assets/nazem_theme/images/nazem-helpdesk-512.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "any"
+		},
+		{
+			"src": "/assets/nazem_theme/images/nazem-helpdesk-512.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "maskable"
+		}
+	]
+}

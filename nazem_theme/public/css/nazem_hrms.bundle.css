@@ -7,7 +7,7 @@
  * the plain name is written in its place.
  */
 svg[viewBox="0 0 117 117"] {
-	background: url("/assets/nazem_theme/images/nazem-hrms.svg") center / contain no-repeat;
+	background: var(--nazem-pic-hrms, url("/assets/nazem_theme/images/nazem-hrms.svg")) center / contain no-repeat;
 }
 
 svg[viewBox="0 0 117 117"] > * {

@@ -4,13 +4,15 @@ Only official settings are written, and each one's previous value is kept so
 that turning the brand off or uninstalling puts it back:
 
 	Navbar Settings  > App Logo
-	Website Settings > App Name, Favicon, Splash Image
+	Website Settings > App Name, Favicon, Splash Image, Footer "Powered by"
 	System Settings  > Application Name, Disable Standard Email Footer, welcome guides,
-	                   product suggestions and "updated to a new version" popup off
+	                   product suggestions, "updated to a new version" popup and
+	                   usage reports to the makers off
 	FCRM Settings    > Brand Name, Brand Logo, Favicon       (when CRM is installed)
 	HD Settings      > Brand Name, Brand Logo, Favicon       (when Helpdesk is installed)
 	Translation      > "ERPNext", "Frappe HR" ... shown as the Nazem names
-	Help / CRM menu  > rows "About" and "Frappe Support" hidden (traces.py)
+	Help / CRM menu  > "About" and every row that leads to the makers' sites hidden (traces.py)
+	Site defaults    > the offer to install Insights above dashboards answered with "no"
 	User             > welcome checklists of CRM and Helpdesk marked finished (onboarding.py)
 
 A value someone changed by hand after Nazem set it is never overwritten
@@ -19,17 +21,18 @@ A value someone changed by hand after Nazem set it is never overwritten
 
 import json
 import os
+import re
 
 import frappe
 
 from nazem_theme.brand import (
 	DEFAULTS,
-	LOGO,
 	SETTINGS,
 	clear_brand_cache,
 	get_brand,
 	icon_url,
 	is_arabic,
+	logo_url,
 	system_name,
 	tile_label,
 )
@@ -37,6 +40,7 @@ from nazem_theme.monitor import guard, missed
 from nazem_theme.onboarding import finish_all, restore_all
 from nazem_theme.traces import clean_sample_ticket, hide_rows, restore_sample_ticket, show_rows
 
+DEFAULT = "Site Default"  # marks an entry of previous_settings kept among the site's defaults
 FIXED = {("Navbar Settings", "app_logo"), ("Website Settings", "favicon"), ("Website Settings", "splash_image")}
 
 
@@ -135,15 +139,17 @@ def apply_brand():
 	lang = frappe.db.get_single_value("System Settings", "language") or "en"
 	name = system_name(lang, brand)
 	wanted = [
-		("Navbar Settings", "app_logo", LOGO, False),
-		("Website Settings", "favicon", LOGO, False),
-		("Website Settings", "splash_image", LOGO, False),
+		("Navbar Settings", "app_logo", logo_url(), False),
+		("Website Settings", "favicon", logo_url(), False),
+		("Website Settings", "splash_image", logo_url(), False),
 		("Website Settings", "app_name", name, False),
+		("Website Settings", "footer_powered", name, False),
 		("System Settings", "app_name", name, False),
 		("System Settings", "disable_standard_email_footer", 1, True),
 		("System Settings", "enable_onboarding", 0, True),
 		("System Settings", "disable_product_suggestion", 1, True),
 		("System Settings", "disable_change_log_notification", 1, True),
+		("System Settings", "enable_telemetry", 0, True),
 	]
 	crm = brand.apps.get("crm")
 	if crm:
@@ -164,9 +170,11 @@ def apply_brand():
 	for doctype, field, value, also_default in wanted:
 		_set_setting(doctype, field, value, also_default, force=(doctype, field) in FIXED)
 
+	_set_default("skip_insights_dashboards_prompt", 9)  # the offer to install Insights above dashboards
+
 	# Settings Nazem no longer manages (CRM uninstalled ...): put them back.
 	backup = _get_json("previous_settings", {})
-	keep = {f"{d}|{f}" for d, f, _v, _x in wanted}
+	keep = {f"{d}|{f}" for d, f, _v, _x in wanted} | {f"{DEFAULT}|skip_insights_dashboards_prompt"}
 	for key in [k for k in backup if k not in keep]:
 		_restore_setting(key, backup.pop(key))
 	_set_json("previous_settings", backup)
@@ -202,8 +210,24 @@ def remove_brand():
 	_clear_caches()
 
 
+def _set_default(name, value):
+	"""A choice Frappe keeps among its site defaults, not in a settings page."""
+	backup = _get_json("previous_settings", {})
+	key = f"{DEFAULT}|{name}"
+	if key not in backup:
+		backup[key] = {"previous": frappe.defaults.get_global_default(name), "ours": value}
+		_set_json("previous_settings", backup)
+		frappe.defaults.set_global_default(name, value)
+
+
 def _restore_setting(key, entry):
 	doctype, field = key.split("|", 1)
+	if doctype == DEFAULT:
+		if entry.get("previous") is None:
+			frappe.defaults.clear_default(key=field, parent="__default")
+		else:
+			frappe.defaults.set_global_default(field, entry["previous"])
+		return
 	if not frappe.db.exists("DocType", doctype):
 		return
 	current = frappe.db.get_single_value(doctype, field)
@@ -269,9 +293,15 @@ def _languages():
 	return sorted(l for l in langs if frappe.db.exists("Language", l))
 
 
+# Sentences that keep the maker's name: its copyright line, and steps that tell someone to
+# look for "Frappe" on another company's website (the search would fail under another name).
+KEEP_NAME = re.compile(r"Frappe Technologies|search for Frappe|Add Frappe as an app")
+
+
 def _replacements(brand):
 	"""(source, english, arabic), longest source first."""
 	pairs = [(e["source_name"], e["brand_name"], e["brand_name_ar"]) for e in brand.apps.values()]
+	pairs += [("Frappe Mail", "Mail API", "خدمة البريد"), ("Frappe", brand.brand_name, brand.brand_name_ar)]
 	return sorted(pairs, key=lambda p: len(p[0]), reverse=True)
 
 
@@ -288,7 +318,7 @@ def _source_messages(sources):
 		with open(pot, "rb") as f:
 			for message in read_po(f):
 				msgid = message.id[0] if isinstance(message.id, tuple | list) else message.id
-				if msgid and any(s in msgid for s in sources):
+				if msgid and any(s in msgid for s in sources) and not KEEP_NAME.search(msgid):
 					found.add((msgid, message.context or ""))
 	for doctype, fields in DB_LABELS.items():
 		if not frappe.db.exists("DocType", doctype):

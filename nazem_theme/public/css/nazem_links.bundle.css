@@ -1,0 +1,27 @@
+/*
+ * Links that lead to the makers' own sites (manuals, forum, shop, source code).
+ * Used in every interface: desk, website, CRM, HR and Helpdesk.
+ * Copyright (c) 2026 Hyal Establishment. All rights reserved.
+ *
+ * Only links to these addresses; what people write themselves (texts, print) is untouched.
+ */
+@media screen {
+	a[href^="http"]:is(
+		[href*="//frappe.io"], [href*=".frappe.io"],
+		[href*="//frappe.cloud"], [href*=".frappe.cloud"],
+		[href*="//frappe.school"], [href*=".frappe.school"],
+		[href*="//frappe.tech"], [href*=".frappe.tech"],
+		[href*="//frappecloud.com"], [href*=".frappecloud.com"],
+		[href*="//frappeframework.com"], [href*=".frappeframework.com"],
+		[href*="//frappemail.com"], [href*=".frappemail.com"],
+		[href*="//frappehr.com"], [href*=".frappehr.com"],
+		[href*="//frappeui.com"], [href*=".frappeui.com"],
+		[href*="//frappelms.com"], [href*=".frappelms.com"],
+		[href*="//erpnext.com"], [href*=".erpnext.com"],
+		[href*="//erpnext.org"], [href*=".erpnext.org"],
+		[href*="//github.com/frappe"],
+		[href*="//t.me/frappe"]
+	):not(.ql-editor *, .ProseMirror *, .print-format *, .comment-content *, .timeline-content *) {
+		display: none !important;
+	}
+}

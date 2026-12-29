@@ -4,13 +4,16 @@ Names that the admin may change live in Nazem Settings; everything else
 (logo, icons, which product names are replaced) is fixed here.
 """
 
+import hashlib
+import os
+from functools import lru_cache
+
 import frappe
 
-ASSETS = "/assets/nazem_theme/images"
 SETTINGS = "Nazem Settings"
 CACHE_KEY = "nazem_theme:brand"
 
-LOGO = f"{ASSETS}/nazem-logo.webp"
+LOGO_FILE = "nazem-logo.webp"
 
 DEFAULTS = frappe._dict(
 	enabled=1,
@@ -80,9 +83,34 @@ APPS = {
 }
 
 
+@lru_cache(maxsize=256)
+def _fingerprint(path: str, _mtime: int, _size: int) -> str:
+	with open(path, "rb") as f:
+		return hashlib.sha1(f.read()).hexdigest()[:8]
+
+
+def asset_url(name: str, folder: str = "images") -> str:
+	"""Address of one of our own files, ending in a fingerprint of its content.
+
+	Servers tell browsers to keep files under /assets for a year. With the
+	fingerprint, a changed picture has a new address, so everyone gets it at once.
+	"""
+	url = f"/assets/nazem_theme/{folder}/{name}"
+	try:
+		path = frappe.get_app_path("nazem_theme", "public", folder, name)
+		stat = os.stat(path)
+		return f"{url}?v={_fingerprint(path, stat.st_mtime_ns, stat.st_size)}"
+	except OSError:
+		return url
+
+
 def icon_url(app: str, size: int | None = None) -> str:
 	icon = APPS.get(app, {}).get("icon", "nazem-erpnext")
-	return f"{ASSETS}/{icon}-{size}.png" if size else f"{ASSETS}/{icon}.svg"
+	return asset_url(f"{icon}-{size}.png" if size else f"{icon}.svg")
+
+
+def logo_url() -> str:
+	return asset_url(LOGO_FILE)
 
 
 def get_brand() -> frappe._dict:

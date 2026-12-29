@@ -155,3 +155,35 @@ input[type="radio"]:checked {
 		background-color: var(--nazem-hover);
 	}
 }
+
+/*
+ * The help panel of CRM and Helpdesk, and the menu row that opens it: a list of links
+ * to the makers' manual and their welcome checklist, nothing of the system itself.
+ */
+#app .fixed.z-50.right-0.w-80[class*="mt-[62px]"],
+nav [data-slot="sidebar-item"]:has(path[d^="M14.25 8C14.25 11.4518"]) {
+	display: none;
+}
+
+/* The desk's picture in the app switchers of CRM and Helpdesk. */
+img[src="/assets/frappe/images/framework.png"],
+img[src="/assets/helpdesk/desk/desk.png"] {
+	content: var(--nazem-pic-desk, url("/assets/nazem_theme/images/nazem-frappe.svg"));
+}
+
+/* The makers' own paid mail service among the email providers (known by its 44x44 picture). */
+.flex-col.items-center:has(> div > img[src^="data:image/svg+xml,%3csvg%20width='44'%20height='44'"]) {
+	display: none;
+}
+
+/* ERPNext's letter mark beside its settings row becomes the ERP icon. */
+svg:has(> path[d^="M11.6611 8.2289"]),
+svg:has(> path[d^="M69.3721 38.0715"]) {
+	background: var(--nazem-pic-erpnext, url("/assets/nazem_theme/images/nazem-erpnext.svg")) center / contain no-repeat;
+}
+
+svg:has(> path[d^="M11.6611 8.2289"]) > *,
+svg:has(> path[d^="M69.3721 38.0715"]) > * {
+	fill-opacity: 0;
+	stroke-opacity: 0;
+}

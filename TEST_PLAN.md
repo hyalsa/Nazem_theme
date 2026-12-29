@@ -209,7 +209,7 @@ r.get_brand = real
 ## 5. القيود المعروفة
 
 - لوحة البداية في CRM فيها جملة "Welcome to Frappe CRM" وشعارهم. مكتوبة داخل كودهم، وتختفي بعد اكمال الخطوات او Skip all.
-- نافذة About وصف Frappe Support مخفيان من كل القوائم. روابط Documentation وصفحات المساعدة ما زالت تفتح موقع فرابي.
+- كل رابط الى مواقع فرابي مخفي: About والدعم والمنتدى وازرار Documentation ونافذة المساعدة في CRM وHelpdesk.
 - الواجهات المستقلة (CRM، HR على `/hrms`، Helpdesk) تاخذ الاسم والايقونة ولون الازرار. CRM وHelpdesk ياخذون القائمة المتدرجة والصفحة البيضاء ايضا.
 - Helpdesk و Insights و LMS و Drive لم تختبر لانها غير مركبة على نسخة الاختبار.
 - System Manager يقدر يغير الاعدادات العادية التي يكتب فيها ناظم (Navbar Settings، Website Settings، Translation). الشعار فقط يرجع مع كل migrate.

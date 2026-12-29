@@ -9,11 +9,11 @@ app_license = "Proprietary"
 # No JavaScript of its own, no new endpoint, no core file edited.
 
 # ------------------------------------------------------------------
-# Theme: one stylesheet for desk, login and website pages
+# Theme: the same stylesheets for desk, login and website pages
 # ------------------------------------------------------------------
 # Built files: their name changes with every build, so browsers never show old colours.
-app_include_css = ["nazem.bundle.css"]
-web_include_css = ["nazem.bundle.css"]
+app_include_css = ["nazem.bundle.css", "nazem_links.bundle.css"]
+web_include_css = ["nazem.bundle.css", "nazem_links.bundle.css"]
 
 # ------------------------------------------------------------------
 # Names and icons, adjusted on the server before anything reaches the browser
