@@ -38,11 +38,21 @@ OK_EVERY = 600  # a step that keeps working records it every 10 minutes per proc
 
 _last_ok: dict[str, float] = {}
 
+STYLESHEETS = (
+	"nazem.bundle.css",
+	"nazem_spa.bundle.css",
+	"nazem_hrms.bundle.css",
+	"nazem_crm.bundle.css",
+	"nazem_helpdesk.bundle.css",
+)
+
 STEP_NAMES = {
 	"boot_session": "Desk names and icons",
 	"get_apps": "Apps screen",
 	"update_website_context": "Website favicon",
 	"after_request": "HR / CRM / Helpdesk pages",
+	"apps_menu": "Menu of the apps screen",
+	"new_user": "Welcome checklists of a new user",
 	"after_install": "Install",
 	"after_migrate": "Re-apply after update",
 	"before_uninstall": "Uninstall",
@@ -302,7 +312,7 @@ def _environment() -> list[tuple[str, str]]:
 		from frappe.utils import get_assets_json
 
 		built = get_assets_json()
-		missing = [n for n in ("nazem.bundle.css", "nazem_spa.bundle.css", "nazem_crm.bundle.css") if not built.get(n)]
+		missing = [n for n in STYLESHEETS if not built.get(n)]
 		add(not missing, "Stylesheets are built", f"Not built: {', '.join(missing)}. Run: bench build --app nazem_theme")
 
 		override = (frappe.get_hooks("override_whitelisted_methods") or {}).get("frappe.apps.get_apps") or []
@@ -317,9 +327,9 @@ def _environment() -> list[tuple[str, str]]:
 			chain = frappe.get_hooks(hook) or []
 			ours = [h for h in chain if h.startswith("nazem_theme.")]
 			add(
-				bool(ours) and chain[-1] == ours[0],
+				bool(ours) and chain[-1] == ours[-1],
 				f"{hook}: Nazem runs last ({len(chain)} in the chain)",
-				f"{hook}: an app runs after Nazem and may undo it: {chain[chain.index(ours[0]) + 1 :] if ours else chain}",
+				f"{hook}: an app runs after Nazem and may undo it: {chain[chain.index(ours[-1]) + 1 :] if ours else chain}",
 			)
 
 		from frappe.utils.scheduler import is_scheduler_disabled

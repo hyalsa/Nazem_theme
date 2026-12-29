@@ -20,16 +20,20 @@ web_include_css = ["nazem.bundle.css"]
 # ------------------------------------------------------------------
 boot_session = "nazem_theme.runtime.boot_session"
 update_website_context = ["nazem_theme.runtime.update_website_context"]
-after_request = ["nazem_theme.runtime.after_request"]
+after_request = ["nazem_theme.runtime.after_request", "nazem_theme.traces.after_request"]
 
 # Same endpoint the apps screen already calls; the answer comes back renamed.
 override_whitelisted_methods = {
 	"frappe.apps.get_apps": "nazem_theme.runtime.get_apps",
 }
 
-# A language used for the first time gets its Nazem names.
+# A language used for the first time gets its Nazem names; a new account does not
+# meet the welcome checklists of CRM and Helpdesk.
 doc_events = {
-	"User": {"on_update": "nazem_theme.install.on_language_change"},
+	"User": {
+		"before_insert": "nazem_theme.onboarding.on_new_user",
+		"on_update": "nazem_theme.install.on_language_change",
+	},
 	"System Settings": {"on_update": "nazem_theme.install.on_language_change"},
 }
 

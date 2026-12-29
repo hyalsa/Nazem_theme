@@ -15,7 +15,7 @@ from nazem_theme.monitor import guard, idle, missed
 DESK_CSS = "nazem.bundle.css"
 SPA_CSS = "nazem_spa.bundle.css"
 # Extra stylesheet for one app's page only.
-SPA_APP_CSS = {"crm": "nazem_crm.bundle.css"}
+SPA_APP_CSS = {"hrms": "nazem_hrms.bundle.css", "crm": "nazem_crm.bundle.css", "helpdesk": "nazem_helpdesk.bundle.css"}
 
 
 def built_css(name: str) -> str | None:
@@ -123,7 +123,8 @@ def update_website_context(context):
 # ------------------------------------------------------------------
 _TITLE = re.compile(r"<title>.*?</title>", re.S | re.I)
 _APPLE_TITLE = re.compile(r'(<meta\s+name="apple-mobile-web-app-title"\s+content=")[^"]*(")', re.I)
-_ICON = re.compile(r'(<link\b[^>]*\brel="(?:icon|shortcut icon|apple-touch-icon)"[^>]*\bhref=")[^"]*(")', re.I)
+_ICON = re.compile(r'(<link\b[^>]*\brel="(?:icon|shortcut icon)"[^>]*\bhref=")[^"]*(")', re.I)
+_APPLE_ICON = re.compile(r'(<link\b[^>]*\brel="apple-touch-icon"[^>]*\bhref=")[^"]*(")', re.I)
 
 
 def _spa_for(path: str, brand):
@@ -160,6 +161,8 @@ def after_request(response, request):
 	html = _TITLE.sub(lambda m: f"<title>{label}</title>", html, count=1)
 	html = _APPLE_TITLE.sub(lambda m: m.group(1) + label + m.group(2), html)
 	html = _ICON.sub(lambda m: m.group(1) + icon + m.group(2), html)
+	# iPhone and iPad paint clear areas black: the home-screen icon has a white ground.
+	html = _APPLE_ICON.sub(lambda m: m.group(1) + icon_url(app, 512) + m.group(2), html)
 
 	links = ""
 	for name in (SPA_CSS, SPA_APP_CSS.get(app)):

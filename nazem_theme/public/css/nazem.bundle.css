@@ -3,10 +3,9 @@
  * Copyright (c) 2026 Hyal Establishment. All rights reserved.
  *
  * Rules for this file:
- *   - Colours and borders only (one exception: the logo on the login page). No sizes, margins, positions, shadows or blur,
- *     so Frappe's layout stays exactly as Frappe draws it.
- *   - Nothing is hidden.
- *   - Status colours (red, green, orange) are left alone.
+ *   - Colours, borders, corners and the white sheet's margin. Nothing is hidden,
+ *     no blur, no transparency: the same result in Chrome, Safari, iPad and Firefox.
+ *   - Status colours (red, green, orange), fonts and print are left alone.
  *
  * To change a colour, edit the values in the two blocks below, then run:
  *   bench build --app nazem_theme
@@ -20,87 +19,94 @@
 /* ================================================================== */
 :root,
 [data-theme="light"] {
-	/* لون التطبيق الاساسي: الازرار والروابط والعنصر المختار */
-	--nazem-accent: #1951fc;
+	/* الازرق الاساسي: الازرار والتبويب المختار وعلامة الصح */
+	--nazem-accent: #1a6df5;
 	/* لون الزر عند مرور الماوس */
-	--nazem-accent-hover: #0b2cb1;
+	--nazem-accent-hover: #0f5be0;
 	/* لون الزر عند الضغط */
-	--nazem-accent-active: #03195b;
+	--nazem-accent-active: #0b49b8;
 	/* لون الكتابة فوق الزر */
 	--nazem-accent-fg: #ffffff;
 	/* لون الروابط داخل النصوص */
-	--nazem-link: #0b2cb1;
+	--nazem-link: #0f5be0;
 
-	/* الخلفية خلف كل شي: لون اعلى الشاشة */
-	--nazem-bg-top: #5b82e8;
-	/* الخلفية: لون الوسط */
-	--nazem-bg-middle: #a9bdec;
-	/* الخلفية: لون اسفل الشاشة */
-	--nazem-bg-bottom: #e3e8f2;
+	/* خلفية القائمة الجانبية: تدرج من اعلى الشاشة الى اسفلها */
+	--nazem-back-1: #e2ebed;
+	--nazem-back-2: #d4e5e5;
+	--nazem-back-3: #e4ecee;
+	--nazem-back-4: #f5f5f5;
+	/* لمعة خفيفة على طرف القائمة */
+	--nazem-back-light: rgba(214, 234, 240, 0.75);
 
-	/* كل شي كان ابيض: الصفحة والنماذج والجداول. اخر رقم هو الشفافية من 0 الى 1 */
-	--nazem-page: rgba(240, 247, 255, 0.72);
-	/* كل شي كان رمادي فاتح: القائمة الجانبية وشريط التطبيقات، اغمق من الصفحة */
-	--nazem-rail: rgba(186, 208, 248, 0.62);
-	/* خلفية الخانات والازرار الرمادية، اغمق شوي من الصفحة */
-	--nazem-control: rgba(25, 81, 252, 0.07);
-	/* الخانات عند مرور الماوس */
-	--nazem-control-strong: rgba(25, 81, 252, 0.12);
-	/* العنصر المختار في القائمة الجانبية */
-	--nazem-selected: rgba(255, 255, 255, 0.72);
-	/* شريط الموقع العلوي في صفحات الموقع العامة */
-	--nazem-head: rgba(236, 245, 255, 0.94);
-	/* القوائم المنسدلة والنوافذ المنبثقة: شبه صلبة عشان تنقرا */
-	--nazem-float: rgba(246, 250, 255, 0.98);
-	/* بطاقة تسجيل الدخول */
-	--nazem-card: rgba(255, 255, 255, 0.82);
+	/* الصفحة البيضاء */
+	--nazem-sheet: #ffffff;
+	/* العنصر المختار في القائمة */
+	--nazem-selected: #ffffff;
+	/* العنصر عند مرور الماوس */
+	--nazem-hover: #d3ebfd;
+	/* لون الكتابة في القائمة */
+	--nazem-ink: #101314;
+	/* خلفية الخانات والازرار الرمادية: ثلاث درجات من الافتح الى الاغمق */
+	--nazem-gray-1: #fafafa;
+	--nazem-gray-2: #f6f7f7;
+	--nazem-gray-3: #eef0f1;
 	/* الخطوط الفاصلة */
-	--nazem-line: rgba(11, 44, 177, 0.12);
+	--nazem-line: #f0f1f2;
 	/* الخطوط الفاصلة الاقوى */
-	--nazem-line-strong: rgba(11, 44, 177, 0.20);
+	--nazem-line-strong: #e8eaeb;
 }
 
 /* ================================================================== */
 /* الالوان: الوضع الداكن                                              */
 /* ================================================================== */
 [data-theme="dark"] {
-	--nazem-accent: #2459d5;
-	--nazem-accent-hover: #1d4ed8;
-	--nazem-accent-active: #0b2cb1;
+	--nazem-accent: #1a6df5;
+	--nazem-accent-hover: #3a83f8;
+	--nazem-accent-active: #0f5be0;
 	--nazem-accent-fg: #ffffff;
-	--nazem-link: #9db9f7;
+	--nazem-link: #7fb4ff;
 
-	--nazem-bg-top: #0b2cb1;
-	--nazem-bg-middle: #13214f;
-	--nazem-bg-bottom: #171c26;
+	--nazem-back-1: #223034;
+	--nazem-back-2: #1c2c30;
+	--nazem-back-3: #1d2426;
+	--nazem-back-4: #1b1c1d;
+	--nazem-back-light: rgba(60, 92, 102, 0.35);
 
-	--nazem-page: rgba(24, 30, 42, 0.80);
-	--nazem-rail: rgba(14, 18, 27, 0.70);
-	--nazem-control: rgba(157, 185, 247, 0.08);
-	--nazem-control-strong: rgba(157, 185, 247, 0.14);
-	--nazem-selected: rgba(157, 185, 247, 0.16);
-	--nazem-head: rgba(24, 30, 42, 0.96);
-	--nazem-float: rgba(28, 34, 46, 0.98);
-	--nazem-card: rgba(24, 30, 42, 0.88);
-	--nazem-line: rgba(157, 185, 247, 0.14);
-	--nazem-line-strong: rgba(157, 185, 247, 0.22);
+	--nazem-sheet: #101112;
+	--nazem-selected: #37464b;
+	--nazem-hover: #24404f;
+	--nazem-ink: #e9eef0;
+	--nazem-gray-1: #17191a;
+	--nazem-gray-2: #222526;
+	--nazem-gray-3: #2d3133;
+	--nazem-line: #232728;
+	--nazem-line-strong: #33393b;
 }
 
-/*
- * The backdrop, written once and used everywhere through this variable, so
- * that sticky parts match it exactly. (Kept in a variable also because the
- * build mirrors plain gradients for right-to-left languages, and a mirrored
- * backdrop would no longer match.)
- */
+/* The backdrop, written once. */
 :root,
 [data-theme="light"],
 [data-theme="dark"] {
-	--nazem-backdrop: linear-gradient(
-		200deg,
-		var(--nazem-bg-top) 0%,
-		var(--nazem-bg-middle) 45%,
-		var(--nazem-bg-bottom) 100%
-	);
+	--nazem-backdrop:
+		radial-gradient(220px 60vh at var(--nazem-side) 28vh, var(--nazem-back-light), transparent),
+		linear-gradient(
+			180deg,
+			var(--nazem-back-1) 0%,
+			var(--nazem-back-2) 25%,
+			var(--nazem-back-2) 32%,
+			var(--nazem-back-3) 49%,
+			var(--nazem-back-4) 74%
+		);
+}
+
+:root {
+	/* The side the menu is on, and the gap around the white sheet. */
+	--nazem-side: 0%;
+	--nazem-gap: 10px;
+}
+
+[dir="rtl"] {
+	--nazem-side: 100%;
 }
 
 /* ------------------------------------------------------------------ */
@@ -144,13 +150,6 @@
 	color: var(--nazem-accent-fg);
 }
 
-.standard-sidebar-item.active-sidebar,
-.active-sidebar {
-	background-color: var(--nazem-selected);
-}
-
-.standard-sidebar-item.active-sidebar .item-anchor,
-.active-sidebar .item-anchor,
 .form-tabs-list .form-tabs .nav-item .nav-link.active {
 	color: var(--nazem-link);
 }
@@ -193,141 +192,173 @@ body[data-path="login"] .page-card .page-card-head img.app-logo {
 }
 
 /* ------------------------------------------------------------------ */
-/* Glass: colour for colour. Frappe's own tokens are swapped:          */
-/*   white  -> clear, so the page glass shows through                  */
-/*   gray   -> a darker glass (sidebar, dock, fields)                  */
-/*   lines  -> soft blue lines, so every division stays where it was   */
-/* Floating menus and sticky bars get a near-solid glass to stay       */
-/* readable. Off for print, high contrast and "reduce transparency".   */
+/* Desk: the menu lies on the backdrop, the page is a white sheet      */
 /* ------------------------------------------------------------------ */
-@media screen and (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+@media screen {
 	/* Desk only: the desk's <html> carries data-theme-mode, website pages do not. */
 	html[data-theme-mode] {
-		/* One opaque "glass": the page glass over the backdrop, pinned to the
-		   screen. For things content scrolls under (see "Sticky" below). */
-		--nazem-solid-image: linear-gradient(var(--nazem-page), var(--nazem-page)), var(--nazem-backdrop);
-
-		--surface-base: transparent;
-		--surface-alpha-base: transparent;
-		--surface-elevation-1: var(--nazem-float);
-		--surface-elevation-2: var(--nazem-float);
-		--surface-elevation-3: var(--nazem-selected);
-		--surface-alpha-elevation-1: var(--nazem-float);
-		--surface-alpha-elevation-2: var(--nazem-float);
-		--surface-alpha-elevation-3: var(--nazem-selected);
-		--surface-sidebar: var(--nazem-rail);
-		--surface-alpha-sidebar: var(--nazem-rail);
-		--surface-gray-1: var(--nazem-control);
-		--surface-gray-2: var(--nazem-control);
-		--surface-gray-3: var(--nazem-control-strong);
-		--modal-bg: var(--nazem-float);
-		--popover-bg: var(--nazem-float);
+		--surface-base: var(--nazem-sheet);
+		--surface-gray-1: var(--nazem-gray-1);
+		--surface-gray-2: var(--nazem-gray-2);
+		--surface-gray-3: var(--nazem-gray-3);
 		--outline-gray-1: var(--nazem-line);
 		--outline-gray-2: var(--nazem-line-strong);
 	}
 
-	html {
-		background-color: var(--nazem-bg-bottom);
-		background-image: var(--nazem-backdrop);
-		background-attachment: fixed;
+	html[data-theme-mode] body {
+		background: var(--nazem-backdrop);
+		background-color: var(--nazem-back-4);
+		/* In Arabic a measuring box Frappe keeps off screen would let the page slide sideways. */
+		overflow-x: hidden;
 	}
 
-	html body {
+	html[data-theme-mode] .main-section {
+		background-color: var(--nazem-sheet);
+	}
+
+	/* The apps screen has no sheet: the icons lie on the backdrop. */
+	html[data-theme-mode] body[data-route=""] .main-section,
+	html[data-theme-mode] body[data-route=""] .main-section #page-desktop {
 		background-color: transparent;
 	}
 
-	/* The page area: one glass layer on the full-height section. */
-	.main-section {
-		background-color: var(--nazem-page);
+	/* ---- the menu and the strip of apps beside it ---- */
+	html[data-theme-mode] body.dock-pinned .dock,
+	html[data-theme-mode] .body-sidebar {
+		background: transparent;
+		border-color: transparent;
 	}
 
-	/*
-	 * Sticky: parts that stay in place while content scrolls under them
-	 * (page header, form tabs, frozen columns of lists, reports and tables,
-	 * the timeline's dots, the print preview bar, the arrow inside link fields).
-	 * They cannot be see-through, so they repaint the same backdrop and page
-	 * glass themselves: they look like the page around them and still cover
-	 * what passes under.
-	 */
-	html .page-container .page-head,
-	html .form-tabs-list,
-	html .list-row .level-right,
-	html .list-row-head .level-right,
-	html .datatable .dt-cell--sticky,
-	html .grid-body .data-row .row-check,
-	html .grid-body .data-row .row-index,
-	html .grid-body .grid-static-col.sticky-grid-col,
-	html .grid-row > .row .sticky-grid-col,
-	html .form-grid .grid-row > .row .col:last-child:not(.grid-data-last),
-	html .grid-import-skip-cell,
-	html .new-timeline .timeline-dot,
-	html .print-preview-bar,
-	html .frappe-control .link-btn {
-		background-color: var(--nazem-bg-bottom);
-		background-image: var(--nazem-solid-image);
-		background-attachment: fixed;
+	html[data-theme-mode] .dock .dock-logo {
+		border-color: transparent;
 	}
 
-	/* The same for the frozen cells of a table's header row, which are a shade darker. */
-	html .grid-heading-row .row-check,
-	html .grid-heading-row .row-index {
-		background-color: var(--nazem-bg-bottom);
-		background-image: linear-gradient(var(--nazem-control), var(--nazem-control)), var(--nazem-solid-image);
-		background-attachment: fixed;
+	html[data-theme-mode] .dock .dock-logo .header-logo img {
+		content: url("/assets/nazem_theme/images/nazem-logo.webp");
+		transform: scale(1.18);
 	}
 
-	/* The knob of on/off switches was "white": it must stay visible on its track. */
-	html .switch-control .switch-thumb,
-	html .custom-switch .custom-control-label::after {
-		background-color: #ffffff;
+	html[data-theme-mode] .body-sidebar .standard-sidebar-item,
+	html[data-theme-mode] .body-sidebar .standard-sidebar-item .item-anchor {
+		border-radius: 999px;
+		color: var(--nazem-ink);
 	}
 
-	/* Floating menus, pickers and panels. */
-	html .dropdown-menu,
-	html .awesomplete > [role="listbox"],
-	html .datepicker,
-	html .datepicker--pointer,
-	html .popover-header,
-	html .ql-mention-list-container,
-	html .side-panel,
-	html .sidebar-panel,
-	html .layout-side-section .overlay-sidebar,
-	html ul.diw-map-dropdown-portaled,
-	html [data-page-route="Workspaces"] .dropdown-list,
-	html [data-page-route="Workspaces"] .codex-editor .ce-inline-toolbar,
-	html .btn.scroll-to-top,
-	html #freeze {
-		background-color: var(--nazem-float);
+	html[data-theme-mode] .body-sidebar .standard-sidebar-item.active-sidebar {
+		background: var(--nazem-selected);
+		box-shadow: none;
 	}
 
-	/*
-	 * Website pages (portal, web forms ...): Frappe's own white cards stay,
-	 * on the page glass over the backdrop. The login page keeps the bare
-	 * backdrop behind its card.
-	 */
-	html:not([data-theme-mode]) {
-		background-image: linear-gradient(var(--nazem-page), var(--nazem-page)), var(--nazem-backdrop);
+	html[data-theme-mode] .body-sidebar .standard-sidebar-item:not(.active-sidebar):has(a:not(.section-break)):hover {
+		background-color: var(--nazem-hover);
+		border-radius: 999px;
 	}
 
-	html:not([data-theme-mode]):has(> body[data-path="login"]) {
-		background-image: var(--nazem-backdrop);
+	html[data-theme-mode] .dock .dock-item:not(.active):hover {
+		background: var(--nazem-hover);
 	}
 
-	.page-card {
-		background-color: var(--nazem-card);
-		border-color: var(--nazem-line);
-	}
-
-	.navbar.navbar-light,
-	.web-footer {
-		background-color: var(--nazem-head);
-		border-color: var(--nazem-line);
+	html[data-theme-mode] .dock .dock-item.active {
+		background: var(--nazem-selected);
+		box-shadow: none;
 	}
 }
 
-@media print {
-	html,
-	html body {
-		background: #ffffff;
+/*
+ * The sheet's margin and round corners. Phones keep the page edge to edge.
+ * The rules after the first shorten, by the same margin, the few areas whose
+ * height Frappe takes from the screen, so nothing scrolls twice.
+ */
+@media screen and (min-width: 768px) {
+	html[data-theme-mode] body:not([data-route=""]) .main-section {
+		--nazem-lost: calc(var(--nazem-gap) * 2);
+		height: calc(100vh - var(--nazem-lost));
+		height: calc(100dvh - var(--nazem-lost));
+		margin: var(--nazem-gap);
+		border-radius: 18px;
+	}
+
+	html[data-theme-mode] body.dock-pinned:not([data-route=""]) .main-section {
+		margin-inline-start: 0;
+	}
+
+	html body[data-route^="Form"] .main-section .layout-side-section,
+	html body[data-route^="Form"] .main-section .attachment-preview:not(.hidden),
+	html .main-section .layout-side-section.print-preview-sidebar,
+	html .main-section .report-view .layout-main-section {
+		height: calc(100vh - var(--page-head-height) - var(--nazem-lost));
+	}
+
+	html .main-section [data-page-route="Workspaces"] .layout-main {
+		height: calc(100vh - var(--navbar-height) - var(--page-head-height) - 5px - var(--nazem-lost));
+	}
+
+	/* The "nothing found" area: its height is counted from the top of the screen. */
+	html .main-section .frappe-list .no-result {
+		max-height: calc(100vh - 113px - var(--nazem-lost));
+	}
+
+	html .main-section .datatable .dt-scrollable {
+		max-height: calc(100vh - 240px - var(--nazem-lost));
+	}
+}
+
+/* ------------------------------------------------------------------ */
+/* Apps screen: the icons stay in the middle, however many there are   */
+/* ------------------------------------------------------------------ */
+@media screen {
+	/* Frappe's own top margin and fixed heights would push the icons off centre. */
+	html .main-section .desktop-wrapper .desktop-container {
+		height: auto;
+		min-height: calc(100vh - 110px);
+		min-height: calc(100dvh - 110px);
+		align-items: center;
+		justify-content: center;
+	}
+
+	html .main-section .desktop-wrapper .desktop-container .icons-container {
+		height: auto;
+		margin-block: 0;
+		padding: 0;
+		align-items: center;
+		justify-content: center;
+	}
+
+	html .main-section .desktop-wrapper .desktop-container .icons-container .icons {
+		display: flex !important; /* Frappe writes "grid" on the element itself */
+		flex-wrap: wrap;
+		align-items: center;
+		align-content: center;
+		justify-content: center;
+		gap: 18px;
+		height: auto;
+	}
+}
+
+/* ------------------------------------------------------------------ */
+/* Login and the other single-card pages                               */
+/* ------------------------------------------------------------------ */
+@media screen {
+	html:not([data-theme-mode]) body[data-path="login"],
+	html:not([data-theme-mode]) body[data-path="update-password"] {
+		background: transparent;
+	}
+
+	html:not([data-theme-mode]) body[data-path="login"]::before,
+	html:not([data-theme-mode]) body[data-path="update-password"]::before {
+		content: "";
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		background: var(--nazem-backdrop);
+		background-color: var(--nazem-back-4);
+	}
+
+	body[data-path="login"] .page-card,
+	body[data-path="update-password"] .page-card {
+		background-color: var(--nazem-sheet);
+		border-color: transparent;
+		border-radius: 22px;
+		box-shadow: 0 18px 50px rgba(40, 80, 95, 0.1);
 	}
 }

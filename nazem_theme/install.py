@@ -5,9 +5,13 @@ that turning the brand off or uninstalling puts it back:
 
 	Navbar Settings  > App Logo
 	Website Settings > App Name, Favicon, Splash Image
-	System Settings  > Application Name, Disable Standard Email Footer
+	System Settings  > Application Name, Disable Standard Email Footer, welcome guides,
+	                   product suggestions and "updated to a new version" popup off
 	FCRM Settings    > Brand Name, Brand Logo, Favicon       (when CRM is installed)
+	HD Settings      > Brand Name, Brand Logo, Favicon       (when Helpdesk is installed)
 	Translation      > "ERPNext", "Frappe HR" ... shown as the Nazem names
+	Help / CRM menu  > rows "About" and "Frappe Support" hidden (traces.py)
+	User             > welcome checklists of CRM and Helpdesk marked finished (onboarding.py)
 
 A value someone changed by hand after Nazem set it is never overwritten
 (except the logo, which is fixed) and is not "restored" on uninstall.
@@ -30,6 +34,8 @@ from nazem_theme.brand import (
 	tile_label,
 )
 from nazem_theme.monitor import guard, missed
+from nazem_theme.onboarding import finish_all, restore_all
+from nazem_theme.traces import clean_sample_ticket, hide_rows, restore_sample_ticket, show_rows
 
 FIXED = {("Navbar Settings", "app_logo"), ("Website Settings", "favicon"), ("Website Settings", "splash_image")}
 
@@ -135,6 +141,9 @@ def apply_brand():
 		("Website Settings", "app_name", name, False),
 		("System Settings", "app_name", name, False),
 		("System Settings", "disable_standard_email_footer", 1, True),
+		("System Settings", "enable_onboarding", 0, True),
+		("System Settings", "disable_product_suggestion", 1, True),
+		("System Settings", "disable_change_log_notification", 1, True),
 	]
 	crm = brand.apps.get("crm")
 	if crm:
@@ -142,6 +151,14 @@ def apply_brand():
 			("FCRM Settings", "brand_name", tile_label(crm, lang), False),
 			("FCRM Settings", "brand_logo", icon_url("crm"), False),
 			("FCRM Settings", "favicon", icon_url("crm", 180), False),
+		]
+
+	helpdesk = brand.apps.get("helpdesk")
+	if helpdesk:
+		wanted += [
+			("HD Settings", "brand_name", tile_label(helpdesk, lang), False),
+			("HD Settings", "brand_logo", icon_url("helpdesk"), False),
+			("HD Settings", "favicon", icon_url("helpdesk", 180), False),
 		]
 
 	for doctype, field, value, also_default in wanted:
@@ -155,6 +172,9 @@ def apply_brand():
 	_set_json("previous_settings", backup)
 
 	sync_translations(brand)
+	finish_all(brand)
+	_set_json("hidden_rows", hide_rows(_get_json("hidden_rows", [])))
+	_set_json("previous_texts", clean_sample_ticket(_get_json("previous_texts", []), brand.brand_name))
 	_forget_history()
 	_clear_caches()
 
@@ -173,6 +193,11 @@ def remove_brand():
 		if frappe.db.exists("Translation", name):
 			frappe.delete_doc("Translation", name, ignore_permissions=True, force=True)
 	_set_json("managed_translations", [])
+	restore_all()
+	show_rows(_get_json("hidden_rows", []))
+	_set_json("hidden_rows", [])
+	restore_sample_ticket(_get_json("previous_texts", []))
+	_set_json("previous_texts", [])
 	_forget_history()
 	_clear_caches()
 
@@ -296,6 +321,8 @@ def sync_translations(brand=None):
 	replacements = _replacements(brand)
 	sources = [s for s, _e, _a in replacements]
 	messages = _source_messages(sources) if sources else set()
+	# CRM shows its plain name through the translations: it must read as under the icon.
+	labels = {e["brand_name"]: e["brand_name_ar"] for app, e in brand.apps.items() if app in ("crm", "helpdesk")}
 	if sources and len(messages) <= len(sources):
 		missed(None, "no product strings found in the apps' translation catalogs")
 
@@ -304,6 +331,10 @@ def sync_translations(brand=None):
 	for lang in _languages():
 		arabic = is_arabic(lang)
 		catalog = get_translations_from_apps(lang)
+		if arabic:
+			for label, name_ar in labels.items():
+				if name := _upsert_translation(lang, label, "", name_ar, managed):
+					keep.add(name)
 		for msgid, context in messages:
 			translated = catalog.get(f"{msgid}:{context}" if context else msgid) or catalog.get(msgid)
 			if msgid in sources:

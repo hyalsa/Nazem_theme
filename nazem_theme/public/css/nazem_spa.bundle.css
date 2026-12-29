@@ -1,30 +1,85 @@
 /*
- * Nazem accent for the separate interfaces (Frappe HR at /hrms, CRM at /crm,
+ * Nazem theme for the separate interfaces (Frappe HR at /hrms, CRM at /crm,
  * Helpdesk ...). Linked by the server into their page; no script involved.
  * Copyright (c) 2026 Hyal Establishment. All rights reserved.
  *
- * Colours only. To change them edit the block below, then:
+ * Same colours as nazem.bundle.css. To change them edit the two blocks below, then:
  *   bench build --app nazem_theme && bench --site <site> clear-cache
  */
 
-/* الالوان */
+/* الالوان: الوضع الفاتح */
 :root,
 [data-theme="light"] {
-	/* لون الازرار والعنصر المختار */
-	--nazem-accent: #1951fc;
+	/* الازرق الاساسي: الازرار وعلامة الصح */
+	--nazem-accent: #1a6df5;
 	/* عند مرور الماوس */
-	--nazem-accent-hover: #0b2cb1;
+	--nazem-accent-hover: #0f5be0;
 	/* عند الضغط */
-	--nazem-accent-active: #03195b;
+	--nazem-accent-active: #0b49b8;
 	/* لون الكتابة فوق الزر */
 	--nazem-accent-fg: #ffffff;
+	/* خلفية القائمة الجانبية من اعلى الى اسفل */
+	--nazem-back-1: #e2ebed;
+	--nazem-back-2: #d4e5e5;
+	--nazem-back-3: #e4ecee;
+	--nazem-back-4: #f5f5f5;
+	/* العنصر المختار في القائمة */
+	--nazem-selected: #ffffff;
+	/* العنصر عند مرور الماوس */
+	--nazem-hover: #d3ebfd;
+	/* لمعة خفيفة على طرف القائمة */
+	--nazem-back-light: rgba(214, 234, 240, 0.75);
+	/* لون الكتابة في القائمة */
+	--nazem-ink: #101314;
+	/* الصفحة البيضاء */
+	--nazem-sheet: #ffffff;
+	/* خلفية الخانات والازرار الرمادية: ثلاث درجات من الافتح الى الاغمق */
+	--nazem-gray-1: #fafafa;
+	--nazem-gray-2: #f6f7f7;
+	--nazem-gray-3: #eef0f1;
+	/* الخطوط الفاصلة */
+	--nazem-line: #f0f1f2;
+	/* الخطوط الفاصلة الاقوى */
+	--nazem-line-strong: #e8eaeb;
 }
 
+/* الالوان: الوضع الداكن */
 [data-theme="dark"] {
-	--nazem-accent: #2459d5;
-	--nazem-accent-hover: #1d4ed8;
-	--nazem-accent-active: #0b2cb1;
+	--nazem-accent: #1a6df5;
+	--nazem-accent-hover: #3a83f8;
+	--nazem-accent-active: #0f5be0;
 	--nazem-accent-fg: #ffffff;
+	--nazem-back-1: #223034;
+	--nazem-back-2: #1c2c30;
+	--nazem-back-3: #1d2426;
+	--nazem-back-4: #1b1c1d;
+	--nazem-selected: #37464b;
+	--nazem-hover: #24404f;
+	--nazem-back-light: rgba(60, 92, 102, 0.35);
+	--nazem-ink: #e9eef0;
+	--nazem-sheet: #101112;
+	--nazem-gray-1: #17191a;
+	--nazem-gray-2: #222526;
+	--nazem-gray-3: #2d3133;
+	--nazem-line: #232728;
+	--nazem-line-strong: #33393b;
+}
+
+/* The same page, field and line colours as the desk. */
+html:root,
+html[data-theme="light"],
+html[data-theme="dark"] {
+	--surface-base: var(--nazem-sheet);
+	--surface-gray-1: var(--nazem-gray-1);
+	--surface-gray-2: var(--nazem-gray-2);
+	--surface-gray-3: var(--nazem-gray-3);
+	--outline-gray-1: var(--nazem-line);
+	--outline-gray-2: var(--nazem-line-strong);
+	--nazem-side: 0%;
+}
+
+html[dir="rtl"] {
+	--nazem-side: 100%;
 }
 
 /* Solid default buttons (frappe-ui paints them gray-10 or gray-7) */
@@ -48,4 +103,55 @@ input[type="checkbox"]:checked,
 input[type="radio"]:checked {
 	color: var(--nazem-accent);
 	accent-color: var(--nazem-accent);
+}
+
+/*
+ * CRM and Helpdesk on a computer or tablet: their shell is a menu beside a page.
+ * The menu lies on the backdrop and the page becomes the white sheet.
+ */
+@media screen and (min-width: 768px) {
+	#app > .h-screen.w-screen {
+		background:
+			radial-gradient(220px 60vh at var(--nazem-side) 28vh, var(--nazem-back-light), transparent),
+			linear-gradient(
+				180deg,
+				var(--nazem-back-1) 0%,
+				var(--nazem-back-2) 25%,
+				var(--nazem-back-2) 32%,
+				var(--nazem-back-3) 49%,
+				var(--nazem-back-4) 74%
+			);
+	}
+
+	#app > .h-screen.w-screen > .bg-surface-gray-1.h-full,
+	#app > .h-screen.w-screen nav.bg-surface-sidebar {
+		background-color: transparent;
+		border-color: transparent;
+	}
+
+	#app > .h-screen.w-screen > .flex-1.flex-col.h-full {
+		height: calc(100% - 20px);
+		margin-block: 10px;
+		margin-inline: 0 10px;
+		border-radius: 18px;
+		background-color: var(--surface-base, #ffffff);
+	}
+
+	nav.bg-surface-sidebar [data-slot="sidebar-item"] {
+		border-radius: 999px;
+		color: var(--nazem-ink);
+	}
+
+	nav.bg-surface-sidebar [data-slot="sidebar-item"] * {
+		color: inherit;
+	}
+
+	nav.bg-surface-sidebar [data-slot="sidebar-item"][data-state="active"] {
+		background-color: var(--nazem-selected);
+		box-shadow: none;
+	}
+
+	nav.bg-surface-sidebar [data-slot="sidebar-item"]:not([data-state="active"]):hover {
+		background-color: var(--nazem-hover);
+	}
 }

@@ -8,7 +8,7 @@
  "module": "Nazem Theme",
  "name": "Nazem Settings",
  "owner": "Administrator",
- "modified": "2026-12-24 19:00:00.000000",
+ "modified": "2026-12-30 01:00:00.000000",
  "modified_by": "Administrator",
  "track_changes": 0,
  "hide_toolbar": 0,
@@ -28,7 +28,9 @@
   "alert_email",
   "state_section",
   "previous_settings",
-  "managed_translations"
+  "managed_translations",
+  "hidden_rows",
+  "previous_texts"
  ],
  "fields": [
   {
@@ -102,6 +104,20 @@
    "hidden": 1,
    "read_only": 1,
    "label": "Managed Translations"
+  },
+  {
+   "fieldname": "hidden_rows",
+   "fieldtype": "Long Text",
+   "hidden": 1,
+   "read_only": 1,
+   "label": "Hidden Menu Rows"
+  },
+  {
+   "fieldname": "previous_texts",
+   "fieldtype": "Long Text",
+   "hidden": 1,
+   "read_only": 1,
+   "label": "Previous Texts"
   }
  ],
  "permissions": [

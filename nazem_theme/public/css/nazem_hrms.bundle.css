@@ -1,0 +1,56 @@
+/*
+ * Nazem, HR pages only (/hrms and /hr). Linked by the server; no script involved.
+ * Copyright (c) 2026 Hyal Establishment. All rights reserved.
+ *
+ * HR draws its maker's logo as an inline picture (117x117 view box): it is painted
+ * with Nazem's HR icon. The shift roster's title is fixed text ("Frappe HR"), so
+ * the plain name is written in its place.
+ */
+svg[viewBox="0 0 117 117"] {
+	background: url("/assets/nazem_theme/images/nazem-hrms.svg") center / contain no-repeat;
+}
+
+svg[viewBox="0 0 117 117"] > * {
+	fill-opacity: 0;
+	stroke-opacity: 0;
+}
+
+a[href="/desk/hr-setup"]:has(> svg[viewBox="0 0 117 117"]) {
+	font-size: 0;
+}
+
+a[href="/desk/hr-setup"]:has(> svg[viewBox="0 0 117 117"])::after {
+	content: "HR";
+	font-size: 16px;
+}
+
+/*
+ * The same backdrop as the desk (its colours are in nazem_spa.bundle.css); HR's own
+ * white cards and tables lie on it.
+ */
+@media screen {
+	:root {
+		--nazem-hr-back: linear-gradient(
+			180deg,
+			var(--nazem-back-1) 0%,
+			var(--nazem-back-2) 25%,
+			var(--nazem-back-2) 32%,
+			var(--nazem-back-3) 49%,
+			var(--nazem-back-4) 74%
+		);
+	}
+
+	/* /hrms: the employee's page */
+	ion-content {
+		--background: var(--nazem-hr-back);
+	}
+
+	/* /hr: the shift roster */
+	.min-h-screen:has(a[href="/desk/hr-setup"]) {
+		background: var(--nazem-hr-back);
+	}
+
+	.min-h-screen:has(a[href="/desk/hr-setup"]) .overflow-auto.rounded-lg.border {
+		background-color: var(--nazem-sheet);
+	}
+}

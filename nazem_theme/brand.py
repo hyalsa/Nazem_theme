@@ -40,7 +40,7 @@ APPS = {
 		"brand_name": "HR",
 		"brand_name_ar": "موارد بشرية",
 		"icon": "nazem-hrms",
-		"spa": ["/hrms"],
+		"spa": ["/hrms", "/hr"],
 	},
 	"crm": {
 		"source_name": "Frappe CRM",

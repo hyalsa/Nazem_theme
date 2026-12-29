@@ -1,0 +1,41 @@
+/*
+ * Nazem, Helpdesk page only. Linked by the server into /helpdesk; no script involved.
+ * Copyright (c) 2026 Hyal Establishment. All rights reserved.
+ *
+ * Until its settings arrive, Helpdesk draws its own built-in logo (an inline
+ * picture, 118x118 view box) and then swaps in the icon set by Nazem, which shows
+ * as a flash. The built-in picture is painted with that same icon from the
+ * first frame and only that built-in picture's own strokes are made transparent,
+ * so the swap is invisible. It is a logo only; nothing functional is touched.
+ */
+svg[viewBox="0 0 118 118"] {
+	background: url("/assets/nazem_theme/images/nazem-helpdesk.svg") center / contain no-repeat;
+}
+
+svg[viewBox="0 0 118 118"] > * {
+	fill-opacity: 0;
+	stroke-opacity: 0;
+}
+
+/*
+ * The title of the welcome checklist is fixed text in Helpdesk ("Welcome to Frappe
+ * Helpdesk"). The checklist is marked finished on the server (onboarding.py); if
+ * someone opens it again, its title carries the app's plain name.
+ */
+svg[viewBox="0 0 118 118"].size-10 + div.text-base.font-medium {
+	font-size: 0;
+}
+
+svg[viewBox="0 0 118 118"].size-10 + div.text-base.font-medium::after {
+	content: "Welcome to Helpdesk";
+	font-size: 15px;
+}
+
+/*
+ * Two rows of Helpdesk's menu only open its maker's own sites (a Telegram group and
+ * the makers' manual). They are no part of the system's work, so they are left out.
+ */
+[role="menuitem"]:has(.lucide-life-buoy),
+[role="menuitem"]:has(.lucide-life-buoy) + [role="menuitem"]:has(.lucide-book-open) {
+	display: none;
+}
